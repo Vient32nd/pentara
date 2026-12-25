@@ -4,7 +4,7 @@ import { getUser, putUser, putRow, board } from '../lib/store.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const BOT = ['Vệ Binh Đá', 'Lữ Khách Sương', 'Kiếm Khách Áo Xám', 'Người Gác Tháp', 'Bóng Hồ Trăng', 'Thợ Săn Tro', 'Hiệp Sĩ Lặng', 'Kẻ Giữ Ấn'];
-const HERO = ['rhen', 'grumak', 'thorne', 'seiran', 'axiom', 'ignara', 'tuyet', 'umbra', 'arden', 'vesper', 'valdemar', 'voltar', 'tamae', 'damien', 'grace', 'felix', 'kairon', 'ozrath', 'astraea', 'equinox', 'drake', 'cupid', 'ophaniel', 'elowen', 'arachne', 'nezha', 'blaise', 'wuchang'];
+const HERO = ['rhen', 'grumak', 'thorne', 'seiran', 'axiom', 'ignara', 'tuyet', 'umbra', 'arden', 'vesper', 'valdemar', 'voltar', 'tamae', 'damien', 'grace', 'felix', 'kairon', 'ozrath', 'astraea', 'equinox', 'drake', 'cupid', 'ophaniel', 'elowen', 'arachne', 'nezha', 'blaise', 'wuchang', 'varek', 'ezra', 'jaxon', 'brannoc'];
 
 export const POST = wrap(async (req) => {
   const o = who(req), b = await body(req, 4000);
