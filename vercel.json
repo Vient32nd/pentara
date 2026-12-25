@@ -3,8 +3,17 @@
   "framework": null,
   "outputDirectory": "public",
   "regions": ["sin1"],
+  "redirects": [
+    { "source": "/:d(art|hero|kit|snd|g)/:f*", "has": [{ "type": "header", "key": "sec-fetch-dest", "value": "document" }], "destination": "/", "permanent": false },
+    { "source": "/:d(art|hero|kit|snd|g)/:f*", "has": [{ "type": "header", "key": "sec-fetch-site", "value": "cross-site" }], "destination": "/", "permanent": false },
+    { "source": "/:d(art|hero|kit|snd|g)/:f*", "missing": [{ "type": "header", "key": "sec-fetch-site" }, { "type": "header", "key": "referer" }], "destination": "/", "permanent": false }
+  ],
   "headers": [
-    { "source": "/(art|hero|kit|snd)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/(art|hero|kit|snd|g)/(.*)", "headers": [
+      { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
+      { "key": "Cross-Origin-Resource-Policy", "value": "same-origin" },
+      { "key": "X-Robots-Tag", "value": "noindex, noimageindex" }
+    ] },
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },
       { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
