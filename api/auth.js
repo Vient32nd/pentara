@@ -1,6 +1,6 @@
 import { wrap, json, body, Bad, tidy, okName, idOf, hash, check, session, hit, ip, clean, pub } from '../lib/core.js';
 import { who, same } from '../lib/core.js';
-import { getUser, createUser, putUser, Exists } from '../lib/store.js';
+import { getUser, createUser, putUser, dirPut, Exists } from '../lib/store.js';
 import { ADMIN } from '../lib/admin.js';
 
 const START = { v: 1, gold: 300, dust: 60, own: { rhen: 1 }, sel: 'rhen', free: { b: 3, s: 1, g: 0 } };
@@ -26,6 +26,7 @@ export const POST = wrap(async (req) => {
     const s = clean(b.save) || clean(START);
     const u = { n: name, p: hash(pass), c: Date.now(), s, r: {}, k: 0 };
     try { if (!(await createUser(id, u))) throw new Bad('full', 503); } catch (e) { if (e instanceof Exists) throw new Bad('taken', 409); throw e; }
+    await dirPut(id, u.n, u.s?.sel || 'rhen', 0).catch(() => {});
     return json({ token: session(id, u), ...pub(u) });
   }
   hit('in:' + ip(req), 30, 600e3); hit('id:' + id, 12, 600e3);

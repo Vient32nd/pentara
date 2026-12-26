@@ -1,14 +1,1 @@
-{
-  "name": "Pentara: Arena of Five Seals",
-  "short_name": "Pentara",
-  "lang": "vi",
-  "start_url": "/",
-  "display": "fullscreen",
-  "orientation": "any",
-  "background_color": "#04080f",
-  "theme_color": "#04080f",
-  "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
-}
+{"name": "Pentara: Arena of Five Seals", "short_name": "Pentara", "start_url": "/", "display": "fullscreen", "orientation": "landscape", "background_color": "#04080f", "theme_color": "#04080f", "lang": "vi", "icons": [{"src": "/icon-192.png?v=3", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png?v=3", "sizes": "512x512", "type": "image/png"}]}

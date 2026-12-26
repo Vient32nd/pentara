@@ -5,7 +5,7 @@ import { after } from '../lib/rank.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)], R = () => randomBytes(6).toString('hex');
 const BOT = ['Vệ Binh Đá', 'Lữ Khách Sương', 'Kiếm Khách Áo Xám', 'Người Gác Tháp', 'Bóng Hồ Trăng', 'Thợ Săn Tro', 'Hiệp Sĩ Lặng', 'Kẻ Giữ Ấn', 'Sứ Giả Đêm', 'Quạ Bạc', 'Lính Gác Cổng', 'Ẩn Sĩ Núi Cao'];
-const HERO = ['rhen', 'grumak', 'thorne', 'seiran', 'axiom', 'ignara', 'tuyet', 'umbra', 'arden', 'vesper', 'valdemar', 'voltar', 'tamae', 'damien', 'grace', 'felix', 'kairon', 'ozrath', 'astraea', 'equinox', 'drake', 'cupid', 'ophaniel', 'elowen', 'arachne', 'nezha', 'blaise', 'wuchang', 'varek', 'ezra', 'jaxon', 'brannoc', 'wukong', 'isolde', 'mortimer', 'yama', 'ethan', 'cerberus', 'aurelius', 'medusa', 'silas', 'torrin', 'scarlett', 'dunmore', 'vermilia', 'astoria', 'phaedra', 'mirelle', 'cordelia', 'lucan', 'ambrose', 'kane', 'cassian', 'octavia'];
+const HERO = ['rhen', 'grumak', 'thorne', 'seiran', 'axiom', 'ignara', 'tuyet', 'umbra', 'arden', 'vesper', 'valdemar', 'voltar', 'tamae', 'damien', 'grace', 'felix', 'kairon', 'ozrath', 'astraea', 'equinox', 'drake', 'cupid', 'ophaniel', 'elowen', 'arachne', 'nezha', 'blaise', 'wuchang', 'varek', 'ezra', 'jaxon', 'brannoc', 'wukong', 'isolde', 'mortimer', 'yama', 'ethan', 'cerberus', 'aurelius', 'medusa', 'silas', 'torrin', 'scarlett', 'dunmore', 'vermilia', 'astoria', 'erebus', 'phaedra', 'mirelle', 'cordelia', 'lucan', 'ambrose', 'kane', 'cassian', 'octavia'];
 const LIVE = 7e3; // quá lâu không hỏi lại thì coi như đã rời hàng chờ
 const ticket = (i, rp) => sign({ k: 'd', i, f: rp, a: Date.now(), x: Date.now() + 40 * 60e3, r: R() });
 
