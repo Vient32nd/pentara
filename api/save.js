@@ -1,5 +1,5 @@
-import { wrap, json, body, Bad, who, same, clean, rowOf, pub, hit } from '../lib/core.js';
-import { getUser, putUser, putRow } from '../lib/store.js';
+import { wrap, json, body, Bad, who, same, clean, pub, hit } from '../lib/core.js';
+import { getUser, putUser } from '../lib/store.js';
 
 export const GET = wrap(async (req) => { const o = who(req); return json(pub(same(o, await getUser(o.i)))); });
 
@@ -12,6 +12,5 @@ export const POST = wrap(async (req) => {
   if ((b.v | 0) !== u.v) throw new Bad('stale', 409, pub(u)); // máy khác đã lưu sau, để người chơi gộp lại
   u.s = s;
   if (!(await putUser(o.i, u, !!b.end))) throw new Bad('full', 503);
-  await putRow(o.i, rowOf(u)).catch((e) => console.error('row', e));
   return json({ v: u.v, t: u.t });
 });

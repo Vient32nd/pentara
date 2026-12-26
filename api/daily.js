@@ -1,5 +1,5 @@
-import { wrap, json, body, Bad, who, same, hit, rowOf, pub } from '../lib/core.js';
-import { getUser, putUser, putRow, getCfg, setCfg } from '../lib/store.js';
+import { wrap, json, body, Bad, who, same, hit, pub } from '../lib/core.js';
+import { getUser, putUser, getCfg, setCfg } from '../lib/store.js';
 import { BASE, cleanCfg, giftOf, state, give, today } from '../lib/daily.js';
 import { isAdmin } from '../lib/admin.js';
 
@@ -17,7 +17,6 @@ export const POST = wrap(async (req) => {
     const c = await cfg(), day = state(u).day, got = give(u.s, giftOf(c, day));
     u.d = { c: day, l: today() };
     if (!(await putUser(o.i, u, got.some((g) => g.k === 'hero')))) throw new Bad('full', 503);
-    await putRow(o.i, rowOf(u)).catch((e) => console.error('row', e));
     return json({ gift: got, ...state(u), cfg: c, ...pub(u) });
   }
   if (b.op === 'set' || b.op === 'reset') {

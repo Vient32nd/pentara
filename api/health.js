@@ -1,10 +1,10 @@
 import { wrap, json } from '../lib/core.js';
 import { blobGet, blobPut, rcGet, rcSet } from '../lib/io.js';
-import { usage, board } from '../lib/store.js';
+import { usage } from '../lib/store.js';
 
 // Kiểm tra nhanh kho dữ liệu. Phần ghi thử chỉ chạy tối đa 6 giờ một lần để khỏi tốn lượt.
 export const GET = wrap(async () => {
-  const o = { ok: true, players: Object.keys((await board()).rows).length, writes: await usage() };
+  const o = { ok: true, writes: await usage() };
   const last = await rcGet('ping');
   if (!last || Date.now() - last.t > 6 * 3600e3) {
     const t = Date.now();
