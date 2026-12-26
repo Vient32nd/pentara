@@ -651,6 +651,7 @@ em.off{position:absolute;right:0;top:0;z-index:2;padding:5px 9px 4px;font:600 15
 @media(max-height:480px) and (min-width:600px){#top.lob #topN{margin:6px 0 0 4px;gap:2px}#topN button{width:38px}#topN span{display:none}#topN i{width:34px;height:34px}#topN .dot{right:-3px}#top.lob #tabs{width:calc(100vw - 230px)}#top.lob #tabs button{font-size:12px!important}}
 #dyQ>.note:first-child{margin:0 0 12px}
 #top.lob>.cur{margin-top:12px}
+#resR li.rkd{gap:12px;white-space:nowrap}#resR li.rkd .rk{width:58px;flex:none;margin:-6px 0}#resR li.rkd b{font:600 22px/1.1 var(--num);white-space:nowrap}#resR li.rkd span{opacity:.8;white-space:nowrap}#resR li>span{white-space:nowrap}
 </style>
 
 <section id="result" hidden><div id="resBox"><h1 id="resT" class="gt"></h1><p id="resS"></p><dl id="resD"></dl><ul id="resR"></ul><div class="row"><button class="cta" id="resN">Lên tầng tiếp</button><button class="cta" id="resA">Đấu lại</button><button class="btn" id="resP">Mở rương</button><button class="btn" id="resM">Về sảnh</button></div></div><div id="resArt"></div></section>
@@ -662,10 +663,10 @@ window.bootFail=m=>{window.BF=1;const b=document.getElementById('boot');b.hidden
 window.addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT')bootFail('Không tải được thư viện 3D. Kiểm tra mạng rồi tải lại trang.')},true);
 setTimeout(()=>{if(!window.NA&&!window.BF)bootFail('Thư viện 3D tải lâu hơn bình thường. Kiểm tra mạng rồi tải lại trang.')},25000);
 </script>
-<script>window.PENTARA_NET=1;window.PV="a09cd4549ad241"</script>
+<script>window.PENTARA_NET=1;window.PV="a09cd454995c5b"</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-const g="9ad241d28f0cea69",Z=ms=>new Promise(r=>setTimeout(r,ms));let u;for(let t=0;;t++)try{const[k,b]=await Promise.all([fetch("/api/k?h="+g,{method:"POST"}).then(r=>r.ok?r.json():Promise.reject(r.status)),fetch("/g/"+g+".bin").then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))]),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),K=await crypto.subtle.importKey("raw",B(k.k),"AES-GCM",!1,["decrypt"]),d=await crypto.subtle.decrypt({name:"AES-GCM",iv:B(k.i)},K,b);u=URL.createObjectURL(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("gzip")),{headers:{"content-type":"text/javascript"}}).blob());break}catch(e){if(t>2){bootFail("Không tải được trò chơi"+(typeof e=="number"?" (mã "+e+")":"")+". Kiểm tra mạng rồi tải lại trang.");break}await Z(900*(t+1))}
+const g="995c5b110f1bf9ed",Z=ms=>new Promise(r=>setTimeout(r,ms));let u;for(let t=0;;t++)try{const[k,b]=await Promise.all([fetch("/api/k?h="+g,{method:"POST"}).then(r=>r.ok?r.json():Promise.reject(r.status)),fetch("/g/"+g+".bin").then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))]),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),K=await crypto.subtle.importKey("raw",B(k.k),"AES-GCM",!1,["decrypt"]),d=await crypto.subtle.decrypt({name:"AES-GCM",iv:B(k.i)},K,b);u=URL.createObjectURL(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("gzip")),{headers:{"content-type":"text/javascript"}}).blob());break}catch(e){if(t>2){bootFail("Không tải được trò chơi"+(typeof e=="number"?" (mã "+e+")":"")+". Kiểm tra mạng rồi tải lại trang.");break}await Z(900*(t+1))}
 if(u)try{await import(u)}catch(e){console.error(e);bootFail(/webgl|context/i.test(e.message)?"Trình duyệt chưa bật tăng tốc đồ họa WebGL. Bật tăng tốc phần cứng trong cài đặt trình duyệt rồi tải lại trang.":"Trò chơi không khởi động được: "+e.message)}finally{URL.revokeObjectURL(u)}
 </script>
 </body>
