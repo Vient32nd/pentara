@@ -1,11 +1,15 @@
 import { wrap, json, body, Bad, who, same, hit, pub } from '../lib/core.js';
-import { getUser, putUser, orderLog } from '../lib/store.js';
+import { getUser, putUser, orderLog, getCfg } from '../lib/store.js';
 import { give } from '../lib/daily.js';
+import { RAR } from '../lib/heroes.js';
+import { PG, PGX, CG, VT } from '../lib/vip.js';
+import { idOf, tidy } from '../lib/core.js';
+import { one } from '../lib/daily.js';
 import { isAdmin } from '../lib/admin.js';
 import { BASE, shopCfg, cleanShop, BANK, newKey, payCfg, cleanPay, savePay, newCode, brief, settle, getOrder, putOrder, logOrder } from '../lib/shop.js';
 import { setCfg } from '../lib/store.js';
 
-const view = (c, p) => ({ top: c.top.filter((x) => x.on), shop: c.shop.filter((x) => x.on), pay: p.on && p.acc ? 1 : 0 });
+const view = (c, p) => ({ top: c.top.filter((x) => x.on), shop: c.shop.filter((x) => x.on), gem: c.gem.filter((x) => x.on), pay: p.on && p.acc ? 1 : 0 });
 const bankOf = (p) => ({ bank: BANK[p.bank][0], bin: BANK[p.bank][1], acc: p.acc, name: p.name });
 
 // GET: hàng đang bán. GET ?o=MÃ: xem đơn đã vào tiền chưa, có rồi thì kèm tiến trình mới
@@ -31,9 +35,36 @@ export const POST = wrap(async (req) => {
     if (x.g.every((r) => r.k === 'bg' && u.s.bgs?.[r.id])) throw new Bad('own', 409);
     if (u.s.gold < x.v) throw new Bad('gold', 409);
     u.s.gold -= x.v;
-    const gift = give(u.s, x.g);
+    const gift = give(u.s, x.g, u);
     if (!(await putUser(o.i, u))) throw new Bad('full', 503);
     return json({ gift, ...pub(u) });
+  }
+  if (b.op === 'gbuy') { // mua bằng gem
+    const x = (await shopCfg()).gem.find((q) => q.id === b.id && q.on);
+    if (!x) throw new Bad('gone', 404);
+    if (x.v !== b.v) throw new Bad('newprice', 409);
+    if ((u.g | 0) < x.v) throw new Bad('gem', 409);
+    u.g -= x.v; const gift = give(u.s, x.g, u);
+    if (!(await putUser(o.i, u, x.v >= 500, x.v >= 500))) throw new Bad('full', 503);
+    return json({ gift, ...pub(u) });
+  }
+  if (b.op === 'part') { // ghép một mảnh bằng gem
+    const h = String(b.h || ''), i = b.p | 0, v = PGX[h] || PG[RAR[h]];
+    if (!v || i < 0 || i > 4) throw new Bad('gone', 404);
+    const p = (u.s.parts[h] ||= [0, 0, 0, 0, 0]);
+    if (u.s.own[h] || p[i]) throw new Bad('own', 409);
+    if ((u.g | 0) < v) throw new Bad('gem', 409);
+    u.g -= v; p[i] = 1;
+    if (!(await putUser(o.i, u, v >= 500, v >= 500))) throw new Bad('full', 503);
+    return json({ ...pub(u) });
+  }
+  if (b.op === 'chest') { // rương trả bằng gem
+    const v = CG[b.k];
+    if (!v) throw new Bad('gone', 404);
+    if ((u.g | 0) < v) throw new Bad('gem', 409);
+    u.g -= v; u.s.free[b.k] = Math.min(99, (u.s.free[b.k] | 0) + 1);
+    if (!(await putUser(o.i, u))) throw new Bad('full', 503);
+    return json({ ...pub(u) });
   }
   if (b.op === 'order') { // tạo đơn nạp
     hit('or:' + o.i, 8, 3600e3);
@@ -46,7 +77,23 @@ export const POST = wrap(async (req) => {
     return json({ c: d.c, v: d.v, p: d.p, ...bankOf(p) });
   }
   if (!isAdmin(o, u)) throw new Bad('admin', 403);
-  if (b.op === 'adm') return json({ ...(await shopCfg()), payc: await payCfg(), banks: Object.entries(BANK).map(([k, v]) => [k, v[0]]), log: await orderLog() });
+  if (b.op === 'adm') return json({ ...(await shopCfg()), payc: await payCfg(), banks: Object.entries(BANK).map(([k, v]) => [k, v[0]]), log: await orderLog(), gifts: (await getCfg('gifts')) || [] });
+  if (b.op === 'send') { // tặng vàng, bụi, gem, VIP cho người chơi theo tên
+    const n = tidy(b.to), i = idOf(n), q = b.k === 'vip' ? { k: 'vip', n: Math.trunc(+b.n) } : one({ k: b.k, n: b.n, id: b.id });
+    if (q.k === 'vip' && !(q.n >= 0 && q.n <= 8)) throw new Bad('gift');
+    let t = await getUser(i);
+    if (!t) throw new Bad('nouser', 404);
+    const id = Date.now().toString(36);
+    for (let k = 0; k < 4; k++) { // người nhận có thể đang lưu cùng lúc: ghi xong đọc lại cho chắc
+      if (k) { await new Promise((r) => setTimeout(r, 300)); t = await getUser(i); }
+      if (q.k === 'vip' ? k && t.vx === id : (t.ml || []).some((m) => m.i === id)) break;
+      if (q.k === 'vip') { t.x = VT[q.n]; t.vx = id; } else t.ml = [...(t.ml || []), { i: id, g: [q], t: Date.now() }].slice(-20);
+      if (!(await putUser(i, t, true, true))) throw new Bad('full', 503);
+    }
+    const L = [{ to: t.n, k: q.k, q: q.n, t: Date.now() }, ...((await getCfg('gifts')) || [])].slice(0, 60);
+    await setCfg('gifts', L);
+    return json({ gifts: L });
+  }
   if (b.op === 'set' || b.op === 'reset') { const c = b.op === 'reset' ? BASE : cleanShop(b.cfg); if (!(await setCfg('shop', c))) throw new Bad('full', 503); return json(c); }
   if (b.op === 'pay') { const p = cleanPay(b.pay, await payCfg()); if (b.key) p.key = newKey(); if (!(await savePay(p))) throw new Bad('full', 503); return json({ payc: p }); }
   if (b.op === 'ok' || b.op === 'no') { // duyệt hoặc hủy tay
