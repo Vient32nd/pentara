@@ -6,7 +6,7 @@ import { HERO } from '../lib/heroes.js';
 import { live, saveLive, view, price, passHero, cleanEv, cleanPass, cleanOff } from '../lib/live.js';
 import { ps, tier, gift, table, TIERS, LV_GEM } from '../lib/pass.js';
 
-const full = (L) => ({ ...view(L), t: table(passHero(L)), lv: LV_GEM });
+const full = (L) => ({ ...view(L), t: table(passHero(L), L.pass.t), lv: LV_GEM });
 const adm = (L) => ({ ...full(L), all: { ev: L.ev, pass: L.pass, off: L.off, hide: L.hide } });
 
 // GET: những gì đang bật cho cả máy chủ. GET ?img=MÃ: ảnh sự kiện
@@ -28,7 +28,7 @@ export const POST = wrap(async (req) => {
     const q = ps(u), T = tier(u), h = passHero(L), G = [];
     for (let t = 1; t <= T; t++) for (const p of [0, 1]) {
       if (b.t && (b.t !== t || (b.p ? 1 : 0) !== p)) continue;
-      const k = p ? 'p' : 'f', m = 1 << (t - 1), x = gift(t, p, h);
+      const k = p ? 'p' : 'f', m = 1 << (t - 1), x = gift(t, p, h, L.pass.t);
       if (!x || q[k] & m || (p && !q.b)) continue;
       q[k] |= m; G.push(x);
     }
@@ -74,7 +74,14 @@ export const POST = wrap(async (req) => {
     return json(adm(await saveLive(L)));
   }
   if (b.op === 'evdel') { L.ev = L.ev.filter((x) => x.id !== b.id); return json(adm(await saveLive(L))); }
-  if (b.op === 'pass') { L.pass = cleanPass(b.pass, L.pass); return json(adm(await saveLive(L))); }
+  if (b.op === 'pass') {
+    L.pass = cleanPass(b.pass, L.pass);
+    if (b.img) {
+      const m = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(String(b.img));
+      if (!m || m[2].length > 1100000) throw new Bad('img');
+      L.pass.img = await putImg('e0a55000000', 'image/' + m[1], m[2]);
+    } else if (b.noimg) L.pass.img = '';
+ return json(adm(await saveLive(L))); }
   if (b.op === 'off') { L.off = cleanOff(b.off); return json(adm(await saveLive(L))); }
   throw new Bad('op');
 });
