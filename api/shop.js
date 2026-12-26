@@ -8,8 +8,12 @@ import { one } from '../lib/daily.js';
 import { isAdmin } from '../lib/admin.js';
 import { BASE, shopCfg, cleanShop, BANK, newKey, payCfg, cleanPay, savePay, newCode, brief, settle, getOrder, putOrder, logOrder } from '../lib/shop.js';
 import { setCfg } from '../lib/store.js';
+import { live, price, onSale, offOf, cut } from '../lib/live.js';
+import { ps } from '../lib/pass.js';
 
-const view = (c, p) => ({ top: c.top.filter((x) => x.on), shop: c.shop.filter((x) => x.on), gem: c.gem.filter((x) => x.on), pay: p.on && p.acc ? 1 : 0 });
+// giá đang bán là v; đang khuyến mãi thì kèm giá gốc o và hạn e
+const sell = (L) => L.filter((x) => x.on).map((x) => ({ id: x.id, n: x.n, on: 1, g: x.g, v: price(x), ...(onSale(x) ? { o: x.v, e: x.e || 0 } : {}) }));
+const view = (c, p) => ({ top: sell(c.top), shop: sell(c.shop), gem: sell(c.gem), pay: p.on && p.acc ? 1 : 0 });
 const bankOf = (p) => ({ bank: BANK[p.bank][0], bin: BANK[p.bank][1], acc: p.acc, name: p.name });
 
 // GET: hàng đang bán. GET ?o=MÃ: xem đơn đã vào tiền chưa, có rồi thì kèm tiến trình mới
@@ -19,7 +23,7 @@ export const GET = wrap(async (req) => {
     hit('oc:' + o.i, 400, 1800e3);
     const d = /^PTR[A-Z0-9]{7}$/.test(c) ? await getOrder(c) : null;
     if (!d || d.i !== o.i) throw new Bad('order', 404);
-    return json({ s: d.s, ...(d.s === 'paid' ? { gift: d.g, ...pub(u) } : {}) });
+    return json({ s: d.s, ...(d.s === 'paid' ? { gift: d.g, pass: d.pass, ...pub(u) } : {}) });
   }
   return json(view(await shopCfg(), await payCfg()));
 });
@@ -29,28 +33,28 @@ export const POST = wrap(async (req) => {
   hit('sh:' + o.i, 80, 600e3);
   const u = same(o, await getUser(o.i));
   if (b.op === 'buy') { // mua bằng xu
-    const x = (await shopCfg()).shop.find((q) => q.id === b.id && q.on);
+    const x = (await shopCfg()).shop.find((q) => q.id === b.id && q.on), v = x && price(x);
     if (!x) throw new Bad('gone', 404);
-    if (x.v !== b.v) throw new Bad('newprice', 409);
+    if (v !== b.v) throw new Bad('newprice', 409);
     if (x.g.every((r) => r.k === 'bg' && u.s.bgs?.[r.id])) throw new Bad('own', 409);
-    if (u.s.gold < x.v) throw new Bad('gold', 409);
-    u.s.gold -= x.v;
+    if (u.s.gold < v) throw new Bad('gold', 409);
+    u.s.gold -= v;
     const gift = give(u.s, x.g, u);
     if (!(await putUser(o.i, u))) throw new Bad('full', 503);
     return json({ gift, ...pub(u) });
   }
   if (b.op === 'gbuy') { // mua bằng gem
-    const x = (await shopCfg()).gem.find((q) => q.id === b.id && q.on);
+    const x = (await shopCfg()).gem.find((q) => q.id === b.id && q.on), v = x && price(x);
     if (!x) throw new Bad('gone', 404);
-    if (x.v !== b.v) throw new Bad('newprice', 409);
-    if ((u.g | 0) < x.v) throw new Bad('gem', 409);
-    u.g -= x.v; const gift = give(u.s, x.g, u);
-    if (!(await putUser(o.i, u, x.v >= 500, x.v >= 500))) throw new Bad('full', 503);
+    if (v !== b.v) throw new Bad('newprice', 409);
+    if ((u.g | 0) < v) throw new Bad('gem', 409);
+    u.g -= v; const gift = give(u.s, x.g, u);
+    if (!(await putUser(o.i, u, v >= 500, v >= 500))) throw new Bad('full', 503);
     return json({ gift, ...pub(u) });
   }
   if (b.op === 'part') { // ghép một mảnh bằng gem
-    const h = String(b.h || ''), i = b.p | 0, v = PGX[h] || PG[RAR[h]];
-    if (!v || i < 0 || i > 4) throw new Bad('gone', 404);
+    const h = String(b.h || ''), i = b.p | 0, L = await live(), v0 = PGX[h] || PG[RAR[h]], v = v0 && cut(v0, offOf(L, 'pt'));
+    if (!v || L.hide.includes(h) || i < 0 || i > 4) throw new Bad('gone', 404);
     const p = (u.s.parts[h] ||= [0, 0, 0, 0, 0]);
     if (u.s.own[h] || p[i]) throw new Bad('own', 409);
     if ((u.g | 0) < v) throw new Bad('gem', 409);
@@ -59,7 +63,7 @@ export const POST = wrap(async (req) => {
     return json({ ...pub(u) });
   }
   if (b.op === 'chest') { // rương trả bằng gem
-    const v = CG[b.k];
+    const v = CG[b.k] && cut(CG[b.k], offOf(await live(), 'ch'));
     if (!v) throw new Bad('gone', 404);
     if ((u.g | 0) < v) throw new Bad('gem', 409);
     u.g -= v; u.s.free[b.k] = Math.min(99, (u.s.free[b.k] | 0) + 1);
@@ -68,11 +72,13 @@ export const POST = wrap(async (req) => {
   }
   if (b.op === 'order') { // tạo đơn nạp
     hit('or:' + o.i, 8, 3600e3);
-    const x = (await shopCfg()).top.find((q) => q.id === b.id && q.on), p = await payCfg();
+    const L = b.id === 'pass' ? (await live()).pass : null, p = await payCfg();
+    const x = L ? L.on && { ...L, n: 'Pass tháng ' + +ps(u).m.slice(5), g: [] } : (await shopCfg()).top.find((q) => q.id === b.id && q.on);
     if (!x) throw new Bad('gone', 404);
     if (!p.on || !p.acc) throw new Bad('nopay', 409);
-    if (x.v !== b.v) throw new Bad('newprice', 409);
-    const d = { c: newCode(), i: o.i, n: u.n, p: x.n, v: x.v, g: x.g, s: 'wait', t: Date.now() };
+    if (L && ps(u).b) throw new Bad('ownp', 409);
+    if (price(x) !== b.v) throw new Bad('newprice', 409);
+    const d = { c: newCode(), i: o.i, n: u.n, p: x.n, v: price(x), g: x.g, ...(L ? { pass: 1 } : {}), s: 'wait', t: Date.now() };
     await putOrder(d); await logOrder(brief(d));
     return json({ c: d.c, v: d.v, p: d.p, ...bankOf(p) });
   }

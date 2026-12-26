@@ -6,6 +6,7 @@ import { after } from '../lib/rank.js';
 const pick = (a) => a[Math.floor(Math.random() * a.length)], R = () => randomBytes(6).toString('hex');
 const BOT = ['Khoa Lucky', 'minh.anh', 'ZenKiu', 'Shadow97', 'Bin Bon', 'NamTocDai', 'HaruVN', 'Mèo Lười', 'Tuan.Kiet', 'xLyLy', 'Rain Falls', 'Gà Con', 'KenjiPro', 'Thu Thủy', 'BaoBao02', 'Nguyệt', 'Rex', 'Tí Quậy', 'LunaSky', 'Hoàng Long', 'DarkCoffee', 'Su Su', 'Phong Trần', 'Milo Đá'];
 import { HERO } from '../lib/heroes.js';
+import { live } from '../lib/live.js';
 const LIVE = 7e3; // quá lâu không hỏi lại thì coi như đã rời hàng chờ
 const ticket = (i, rp) => sign({ k: 'd', i, f: rp, a: Date.now(), x: Date.now() + 40 * 60e3, r: R() });
 
@@ -42,8 +43,8 @@ export const POST = wrap(async (req) => {
   // không có ai: gặp máy, cấp và độ khó theo điểm hạng
   if (b.op === 'find') {
     hit('fd:' + o.i, 40, 600e3);
-    const u = same(o, await getUser(o.i)), rp = season(u).rp, f = Math.max(0, rp + Math.round(Math.random() * 120 - 60));
-    return json({ foe: { n: pick(BOT), h: pick(HERO), rp: f, bot: 1 }, me: u.r, t: ticket(o.i, f) });
+    const u = same(o, await getUser(o.i)), rp = season(u).rp, H = (await live()).hide, f = Math.max(0, rp + Math.round(Math.random() * 120 - 60));
+    return json({ foe: { n: pick(BOT), h: pick(HERO.filter((h) => !H.includes(h))), rp: f, bot: 1 }, me: u.r, t: ticket(o.i, f) });
   }
   if (b.op === 'end') {
     const t = open(b.t);
