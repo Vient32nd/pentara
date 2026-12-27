@@ -23,7 +23,9 @@ Game 3D đối kháng 1v1 góc nhìn thứ nhất. Trang chạy thật: https://
 4. `cd /tmp/t && npx eslint bundle.mjs | grep -i "no-undef\|parsing"` phải trống.
 5. Thử tại chỗ: `node /home/claude/web/dev.mjs 4188` rồi mở http://localhost:4188 (dừng sau khi thử).
 6. `bash /home/claude/web/push.sh "nội dung sửa"`: đóng gói và đẩy nhánh main.
-7. Đưa lên trang: dùng công cụ Vercel (MCP) tạo deployment production từ GitHub repoId 1511174559, ref main, project `prj_nLyO9iOeSkUSsfIQlRVRsatAfLxP`, team `team_6KB5K4BjHwqIv83mxXTNnRsz`.
+7. Đưa lên trang: tạo deployment production từ GitHub (không tải thư mục lên). Dùng Vercel CLI đã đăng nhập sẵn trong máy, không cần plugin; `npx vercel whoami` để kiểm tra:
+   `printf '{"name":"pentara","project":"prj_nLyO9iOeSkUSsfIQlRVRsatAfLxP","target":"production","gitSource":{"type":"github","repoId":1511174559,"ref":"main"}}' > /tmp/d.json && npx vercel api "/v13/deployments?teamId=team_6KB5K4BjHwqIv83mxXTNnRsz&skipAutoDetectionConfirmation=1" -X POST --input /tmp/d.json`
+   Nếu chưa đăng nhập thì báo chủ dự án tự chạy `npx vercel login`; có công cụ Vercel MCP thì dùng cũng được.
 8. Sau 2 phút, `https://pentara-arena.vercel.app/ver.json` phải khớp `pentara/public/ver.json`.
 9. Lưu mã nguồn: `cd /home/claude && git add -A && git commit -m "..." && git push origin source`.
 
