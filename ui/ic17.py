@@ -59,6 +59,9 @@ def _(s):s.bg((0,0),rays=1.8);[ey_(s,sin(a)*.70,-cos(a)*.70,.24) for a in np.ara
 @ic('bodhi_u',BC,'#ff8a4a')
 def _(s):s.bg((0,0),rays=2.4);[plm_(s,sin(a)*.86,.10-cos(a)*.86,a,.24) for a in np.linspace(-2.4,2.4,15)];[plm_(s,sin(a)*.58,.10-cos(a)*.58,a,.24) for a in np.linspace(-2.1,2.1,10)];plm_(s,0,.10,0,.66);s.sparks(40,0,0,1.05,'#ffe8a0',1.8)
 
+def nod_(n,x,y,h,r=0,gc='#ffffff',al=1.,tint=None,g=.7):
+    """dán món đồ thật: tâm x,y; h chiều cao; r xoay (radian, dương là theo chiều kim đồng hồ)"""
+    P_.append(('n',n,x,y,h,r,gc,al,tint,g))
 class _O:
     def __init__(s,o):s.o=o
     def out(s,*a):return s.o
@@ -73,6 +76,8 @@ def wrap(k,f):
             if q[0]=='h':
                 _,x,y,sc,c,kk=q;last=q is L[-1];big=last and sc>.7
                 o=spr.put(o,spr.hero(h),x*.9,(.16 if big else y),2.35*sc if big else 2.0*sc,0,c,.7,(.5,.52 if big else .5),None if big or not many else c,1 if big or kk>.8 else .85)
+            elif q[0]=='n':
+                _,n,x,y,hh,r,gc,al,tint,gg=q;o=spr.put(o,spr.mirror(*n) if isinstance(n,tuple) else spr.node(n),x,y,hh,r,gc,gg,(.5,.5),tint,al)
             else:
                 _,x,y,sc,r,_k=q;o=spr.put(o,spr.hand(),x,y,2.1*sc,r,'#ffb030',.55)
         o=np.clip(o,0,1);yy,xx=np.mgrid[-1:1:384j,-1:1:384j];o*=(1-.35*np.clip((np.hypot(xx,yy)-.8)/.6,0,1))[...,None]

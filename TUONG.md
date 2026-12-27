@@ -155,3 +155,9 @@ Tướng chỉ lấy bằng cách đổi: thêm vào `GXR` (tướng cần có) 
 - `bpy` không cài được: phải là Python 3.13 bản 64 bit. Nhiều bản Python thì gọi `py -3.13 pt.py ...`.
 - Chụp thẻ ra ảnh đen hay treo: đặt `$env:PT_SOFT=1` rồi chạy lại (chậm hơn, chạy bằng CPU).
 - Không thấy Chrome: đặt `$env:PT_CHROME` tới tệp chrome.exe hoặc msedge.exe.
+
+## Ghi thêm (đợt 16, 17)
+- `forge/nodespr.py <id> <nút> <tên> [xoay z] [xoay y] [mẫu]`: chụp riêng vũ khí hay đồ bay quanh của tướng ra `cards/spr/<tên>.png`; trong `ui/icNN.py` dán bằng `nod_('<tên>',x,y,cao,xoay,...)`. Xem mẫu ở `ui/ic19.py`.
+- Hậu kỳ do tuyệt kỹ điều khiển: `PXF.sv=[x,y,hút,xoắn]`, `PXF.rb` (đơn sắc đỏ đen), `PXF.gp=[khe,góc,x,y]` (xé màn hình). Đặt lại mỗi khung, ngừng đặt thì tự tắt.
+- Góc máy riêng: gán `G.cam=(p,b,dt)=>{...;return 1}`; `G.roll` lật nghiêng góc nhìn thứ nhất.
+- Bộ chiêu mới viết tiếp vào `game3/src/59r_new.js` (dùng chung khối với `59q_new.js`). Cung điện và boss ở `73c_palace.js`; luật lượt đấu và quà ở `lib/boss.js` của nhánh main.

@@ -1,0 +1,14 @@
+"""chụp riêng một món (vũ khí, đồ bay quanh, vầng sáng) của tướng, nền trong suốt, để dán vào biểu tượng
+nodespr.py <id> <nút,nút> <tên ảnh> [xoay z độ] [xoay y độ] [mẫu]  -> /home/claude/cards/spr/<tên>.png"""
+import sys,importlib,os;sys.path.insert(0,'/home/claude/forge/lib');sys.path.insert(0,'/home/claude/forge/heroes')
+from kit import *
+import run
+def go(name,nodes,out,rz=0,ry=0,spp=24,W=512):
+    m=importlib.import_module(name);b=Body(m.SEX,**getattr(m,'BODY',{}));reset();setup(W,W,spp,(.20,.23,.30));D='/home/claude/forge/out/'+name;os.makedirs(D,exist_ok=True);P,M,ND=m.build(b,D);N=set('@'+n for n in nodes.split(','));Q=[p for p in P if isinstance(p.w,str) and p.w in N];V=np.vstack([p.v for p in Q]);R=rotz(math.radians(rz))@roty(math.radians(ry));c=(V.min(0)+V.max(0))/2;U=(V-c)@R.T;c2=(U.min(0)+U.max(0))/2;k=1.86/max(np.ptp(U[:,0]),np.ptp(U[:,1]))
+    for p in Q:p.v=((p.v-c)@R.T-c2)*k+[0,1,0];p.w='hips'
+    if 'trimc' not in M:M['trimc']=asm.pmat('trimc',asm.REG['gold']['c'],.45,.50)
+    G=merge(b,Q,{});place(G,M);L=getattr(m,'LIGHT',('#fff2e6','#a070ff','#ff5a70'))
+    area([1.7,2.9,2.8],[0,1,0],160,1.4,L[0]);area([-2.4,2.2,-1.6],[0,1,0],420,1.4,L[1]);area([2.2,.2,-2.0],[0,1,0],320,1.2,L[2]);area([-1.8,1.4,3.],[0,1,0],70,2.4,'#e0e8ff')
+    s=bpy.context.scene;s.render.film_transparent=True;s.render.image_settings.color_mode='RGBA';cam([0,1,7.2],[0,1,0],16);os.makedirs('/home/claude/cards/spr',exist_ok=True);render(f'/home/claude/cards/spr/{out}.png')
+if __name__=='__main__':
+    import asm;A_=sys.argv;go(A_[1],A_[2],A_[3],*(float(x) for x in A_[4:6]),*(int(x) for x in A_[6:7]))
