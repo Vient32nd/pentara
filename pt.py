@@ -21,7 +21,7 @@ def uopen(f,mode='r',*a,**k):
     return _o(f,mode,*a,**k)
 def py(p):
     """chạy một script Python của dự án với đường dẫn đổi về thư mục này"""
-    s=fix(uopen(ROOT+'/'+p).read());exec(compile(s,p,'exec'),{'__name__':'__main__','__file__':ROOT+'/'+p,'open':uopen})
+    os.chdir(os.path.dirname(ROOT+'/'+p));s=fix(uopen(ROOT+'/'+p).read());exec(compile(s,p,'exec'),{'__name__':'__main__','__file__':ROOT+'/'+p,'open':uopen})
 def mjs(p,*a):
     s=fix(uopen(ROOT+'/'+p).read());q=T+'/_'+os.path.basename(p);uopen(q,'w').write(s);run('node',q,*a)
 def build():
@@ -34,7 +34,7 @@ def check():
     r=run('node',T+'/node_modules/eslint/bin/eslint.js','bundle.mjs',cwd=T,capture_output=True,text=True,check=False);E=[l for l in (r.stdout+r.stderr).splitlines() if re.search('no-undef|parsing|cannot find|Error:',l,re.I)]
     print('\n'.join(E) or 'không có lỗi');
     if E:sys.exit(1)
-def pack():mjs('web/heroes.mjs');os.makedirs(ROOT+'/web/cache',exist_ok=True);uopen(T+'/_enc.mjs','w').write(fix(uopen(ROOT+'/web/enc.mjs').read()));os.chdir(ROOT+'/pentara');py('web/deploy.py')
+def pack():mjs('web/heroes.mjs');os.makedirs(ROOT+'/web/cache',exist_ok=True);uopen(T+'/_enc.mjs','w').write(fix(uopen(ROOT+'/web/enc.mjs').read()));py('web/deploy.py')
 def ver():return json.load(uopen(ROOT+'/pentara/public/ver.json'))['v']
 def push(m):
     g=lambda *a,**k:run('git','-C',ROOT+'/pentara',*a,**k);g('pull','--ff-only','origin','main');build();check();pack();g('add','-A')

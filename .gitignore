@@ -15,3 +15,5 @@ auth.json
 t/_*
 t/w_*
 t/bundle.mjs
+t/package-lock.json
+web/cache/
