@@ -79,5 +79,8 @@ def wrap(k,f):
         return _O((cv2.resize(o.astype(np.float32),(192,192),interpolation=cv2.INTER_AREA)*255).astype(np.uint8))
     return g
 import cv2,ic6
-for _k in list(ic6.I):
-    if _k.split('_')[0] in('evander','caelan','orion','bodhi'):ic6.I[_k]=wrap(_k,ic6.I[_k])
+def thatmau(*ids):
+    """dán dáng thật chụp từ mô hình vào mọi biểu tượng của các tướng này"""
+    for k in list(ic6.I):
+        if k.split('_')[0] in ids:ic6.I[k]=wrap(k,ic6.I[k])
+thatmau('evander','caelan','orion','bodhi')

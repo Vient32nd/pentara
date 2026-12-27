@@ -1,9 +1,10 @@
-import cv2,numpy as np,sys,os
+import cv2,numpy as np,sys,os,glob,importlib
+IC=lambda:[importlib.import_module(m) for m in sorted((os.path.basename(f)[:-3] for f in glob.glob('/home/claude/ui/ic*.py')),key=lambda m:int(m[2:])) if m not in('ic1','ic3','ic4')] and importlib.import_module('ic6')
 from concurrent.futures import ProcessPoolExecutor
 def job(a):
-    import ic2,ic5,ic6,ic7,ic8,ic9,ic10,ic11,ic12,ic13,ic14,ic15,ic16,ic17;return a,ic6.I[a]().out()
+    ic6=IC();return a,ic6.I[a]().out()
 if __name__=='__main__':
-    only=sys.argv[1:];import ic2,ic5,ic6,ic7,ic8,ic9,ic10,ic11,ic12,ic13,ic14,ic15,ic16,ic17;L=list(ic6.I)
+    only=sys.argv[1:];ic6=IC();L=list(ic6.I)
     if only: L=[x for x in L if any(x.startswith(o) for o in only)]
     os.makedirs('/home/claude/game3/art/sk',exist_ok=True)
     with ProcessPoolExecutor(2) as ex: R=dict(ex.map(job,L,chunksize=4))

@@ -17,3 +17,13 @@ t/w_*
 t/bundle.mjs
 t/package-lock.json
 web/cache/
+tmp/
+forge/out/
+forge/hero/mau.json
+forge/heroes/mau.py
+forge/_*.mjs
+cards/_*.mjs
+cards/sp/
+cards/raw/*/
+bk/art_piece/
+game3/hero/

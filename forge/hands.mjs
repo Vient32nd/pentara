@@ -1,0 +1,3 @@
+import {open} from '/home/claude/anime/open.mjs';import fs from 'fs';
+// node hands.mjs id,id out [pose|act@t] [cw] : soi cận cảnh hai bàn tay
+const [,,ids,out='/tmp/hands.jpg',pose='idle',cw='330']=process.argv;const {b,p,errs}=await open('../forge/rt.html',900,900);await p.evaluate(h=>{window.HD=h},+(process.argv[6]||.95));const d=await p.evaluate(([i,w,ps])=>RT.hands(i,w,w,ps),[ids.split(','),+cw,pose]).catch(e=>{errs.push(String(e).slice(0,2500));return null});if(d)fs.writeFileSync(out,Buffer.from(d.split(',')[1],'base64'));console.log(errs.slice(0,4).join('\n').slice(0,2500)||'ok');await b.close();

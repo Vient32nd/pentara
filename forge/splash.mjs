@@ -1,0 +1,4 @@
+// tấm dò dáng cho tranh thẻ: splash.mjs ids poses out ry cam.. 
+import {open} from '/home/claude/anime/open.mjs';import fs from 'fs';const [,,ids,pks='s,a,w,u',out='/tmp/sp.jpg',ry='0.45',cw='240',ch='320',cols='12']=process.argv;const {b,p,errs}=await open('../forge/rt.html',900,900);
+const C=[];for(const id of ids.split(','))for(const pk of pks.split(',')){const cen=id==='arden',big=id==='grumak';C.push({id,pk,ry:+ry,fov:cen?40:big?38:33,cam:cen?[.4,.95,4.6]:[.35,.78,big?4.0:3.35],at:cen?[0,1.45,0]:[0,big?1.35:1.22,0],pre:110,st:{}})}
+const d=await p.evaluate(([c,w,h,n])=>RT.sheet(c,w,h,n),[C,+cw,+ch,+cols]).catch(e=>{errs.push(String(e).slice(0,1500));return null});if(d)fs.writeFileSync(out,Buffer.from(d.split(',')[1],'base64'));console.log(errs.slice(0,3).join('\n').slice(0,1500)||'ok');await b.close();

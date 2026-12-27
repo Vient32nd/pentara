@@ -18,7 +18,7 @@ def mood(i,extra=None):
     if i in('theron','paradox','auren','helianthe','erebus','lumen'):o['bgx']*=.8;o['fx']=min(1.,o['fx']*1.15)
     if i=='alaric':o.update(bgx=.78,bgs=1.,bgt=None,bgk=0,bgb=1.2,glow=.05,ray=0,fog=0,vig=.55,emb=18,sat=1.02,con=1.10,paint=.7)
     if i in('evander','caelan','orion','bodhi'):o.update(bgx=dict(evander=.42,caelan=.42,orion=.36,bodhi=.34)[i],bgs=1.05,bgt=None,bgk=0,bgb=2.2,glow=.12,ray=.05,fog=.05,vig=.8,emb=26,sat=1.06,con=1.12,paint=.6)
-    o.update(extra or {});return o
+    o.update(TH.get(i.split('/')[0],{}).get('mood',{}));o.update(extra or {});return o
 V2=set('theron paradox auren helianthe erebus lumen alaric bram wren hugo ivy dorian odile zephyra caspian isadora leopold vivienne alistair lucinda ragnar eleanora cornelius brynhild malachai ondine rowan bastian juno nerissa regina vesta edmund ravenna archer silvan lorelei marisol ezra jaxon brannoc ambrose kane cassian astoria cordelia lucan odette maren celestine gideon sabine cyrus scarlett dunmore ethan cerberus medusa wukong isolde yama'.split())
 def grade(x):
     x=np.clip(x,0,1).astype(np.float32);l=(x@np.array([.30,.59,.11],np.float32))[...,None]
@@ -31,6 +31,7 @@ for _i in V2-set('scarlett dunmore ethan cerberus medusa wukong isolde yama asto
     _q=S.get(_i,(.08,.38,.5));S[_i]=(min(.103,max(_q[0]*1.18,.090)),min(.37,max(.32,_q[1]-.04)),.5)
 for _i in('theron','paradox','auren','helianthe','erebus','lumen'):S[_i]=(.092,.36,.5)
 S['alaric']=(.082,.47,.40);S['leoric']=(.051,.48,.5);S['evander']=(.104,.34,.5);S['caelan']=(.094,.36,.52);S['orion']=(.104,.34,.5);S['bodhi']=(.086,.40,.5)
+TH=json.load(open('/home/claude/cards/the.json'));S.update({k:tuple(v['S']) for k,v in TH.items() if 'S' in v})
 def splash(i,ex=None,size=(520,780)):
     C,G,a,m=comp.compose(i,mood(i,ex));H,W=C.shape[:2];T,ty,tx=S.get(i,(.086,.33,None));z=T/m['hs'];hx_,hy=m['head'][0]*.5+.5,.5-m['head'][1]*.5
     w,h=size;s=h/(H/1.)*z;X=(tx if tx is not None else hx_+(.5-hx_)*.5)*w;Y=ty*h;M=np.float32([[s,0,X-hx_*W*s],[0,s,Y-hy*H*s]])
