@@ -3,11 +3,11 @@ import { getUser, putUser, getImg, putImg } from '../lib/store.js';
 import { give } from '../lib/daily.js';
 import { isAdmin } from '../lib/admin.js';
 import { HERO } from '../lib/heroes.js';
-import { live, saveLive, view, price, passHero, cleanEv, cleanPass, cleanOff } from '../lib/live.js';
+import { live, saveLive, view, price, passHero, cleanEv, cleanPass, cleanOff, cleanFx, FX0 } from '../lib/live.js';
 import { ps, tier, gift, table, TIERS, LV_GEM } from '../lib/pass.js';
 
 const full = (L) => ({ ...view(L), t: table(passHero(L), L.pass.t), lv: LV_GEM });
-const adm = (L) => ({ ...full(L), all: { ev: L.ev, pass: L.pass, off: L.off, hide: L.hide } });
+const adm = (L) => ({ ...full(L), all: { ev: L.ev, pass: L.pass, off: L.off, hide: L.hide, fx: L.fx || FX0 } });
 
 // GET: những gì đang bật cho cả máy chủ. GET ?img=MÃ: ảnh sự kiện
 export const GET = wrap(async (req) => {
@@ -82,6 +82,7 @@ export const POST = wrap(async (req) => {
       L.pass.img = await putImg('e0a55000000', 'image/' + m[1], m[2]);
     } else if (b.noimg) L.pass.img = '';
  return json(adm(await saveLive(L))); }
+  if (b.op === 'fx') { L.fx = cleanFx(b.fx); return json(adm(await saveLive(L))); }
   if (b.op === 'off') { L.off = cleanOff(b.off); return json(adm(await saveLive(L))); }
   throw new Bad('op');
 });
