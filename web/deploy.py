@@ -38,10 +38,24 @@ def fv(p):
     for f in sorted(os.listdir(P+d)):
         if f.startswith(z) and not (d=='art' and not z and re.match('ui-|bg-|fx-',f)):q.update(f.encode()+hashlib.sha1(open(P+d+'/'+f,'rb').read()).digest())
     return q.hexdigest()[:8]
+FVM={}
+def fvm(d,ext):
+    if d not in FVM:FVM[d]={f[:-len(ext)]:hashlib.sha1(open(P+d+'/'+f,'rb').read()).hexdigest()[:6] for f in sorted(os.listdir(P+d)) if f.endswith(ext) and (d!='art' or re.search(r'-[spb]\.webp$',f))}
+    return FVM[d]
+def each(t):
+    # mẫu có biến: mỗi tệp một phiên bản riêng, thêm tướng mới không bắt tải lại tướng cũ
+    U=set()
+    def a(m):U.add('art');return 'art/${%s}-${%s}.webp?v=${FV.art[(%s)+"-"+(%s)]||0}`'%(m[1],m[2],m[1],m[2])
+    def b(m):U.add('art');return 'art/${%s}-%s.webp?v=${FV.art[(%s)+"-%s"]||0}'%(m[1],m[2],m[1],m[2])
+    def c(m):U.add(m[1]);return '%s/${%s}.bin?v=${FV.%s[%s]||0}`'%(m[1],m[2],m[1],m[2])
+    t=re.sub(r"art/\$\{([^{}`]+)\}-\$\{([^{}`]+)\}\.webp(?=\"[^`]*`)",lambda m:a(m)[:-1],t)
+    t=re.sub(r"art/\$\{([^{}`]+)\}-\$\{([^{}`]+)\}\.webp`",a,t)
+    t=re.sub(r'art/\$\{([^{}`]+)\}-([spb])\.webp',b,t);t=re.sub(r'(hero|kit|snd)/\$\{([^{}`]+)\}\.json`',c,t)
+    return 'const FV='+json.dumps({d:fvm(d,'.webp' if d=='art' else '.bin') for d in sorted(U)},separators=(',',':'))+';\n'+t
 def ver(t):
     t=t.replace("art/${id}-${z?'p':p}.webp`","art/${id}-${z?'p':p}.webp?v="+fv('art/${')+"`").replace("art/${id}-${z?'p':p}.webp\"","art/${id}-${z?'p':p}.webp?v="+fv('art/${')+"\"")
     t,k1=re.subn(r'((?:art)/[^\'"`)\s<>]*?\.webp)(?=[\'"`)])',lambda m:m[1]+'?v='+fv(m[1]),t);t,k2=re.subn(r'((?:hero|kit|snd)/[^\'"`)\s<>]*?)\.json(?=[\'"`)])',lambda m:m[1]+'.bin?v='+fv(m[1]+'.bin'),t);return t,k1+k2
-js,k=ver(js);open('/tmp/w_in.mjs','w').write(js)
+js=each(js);print('phiên bản riêng:',{d:len(q) for d,q in FVM.items()},js.count('FV.art['),js.count('FV.hero['));js,k=ver(js);open('/tmp/w_in.mjs','w').write(js)
 subprocess.run(['/tmp/t/node_modules/.bin/esbuild','/tmp/w_in.mjs','--minify','--format=esm','--target=es2022','--charset=utf8','--legal-comments=none','--outfile=/tmp/w_out.mjs','--log-level=error','--allow-overwrite'],check=True)
 r=subprocess.run(['node','/home/claude/web/enc.mjs','/tmp/w_out.mjs',P+'g/',R+'lib/keys.js'],check=True,capture_output=True,text=True).stdout.strip();gid=r.split()[0]
 LD='''<script type="module">
