@@ -1,5 +1,6 @@
 """q15.py: Leoric Twinscale, hoàng đế song long: Blaise và Drake hợp nhất. Nửa giáp lửa đỏ, nửa giáp băng bạc, hai con rồng thon dài quấn quanh"""
 from q13 import *
+from cut import cut
 from drgkit import drg
 import q12 as _q;_q.HERO12={}
 def coil(c,o,s_,turn,ph,r0,y0,y1,n=22):
@@ -21,7 +22,12 @@ def f_leoric(c):
         P.append(tube(np.array([q+A(k*(.030+.024*math.sin(t)),.052*math.cos(t),0) for t in np.linspace(0,math.pi,18)]),.0075,m,raw_=True,k=8,w='chest',taper=lambda t:np.interp(t,[0,.5,1],[.3,1.2,.3])))
     P+=gem(q+A(0,0,.006),A(0,0,1),A(0,1,0),.020,.028,'gemi','gold','rhomb',w='chest')
     # tóc: đen ánh tro, một bên ánh lửa
-    h=hM(c,('#0a0608','#2a1418','#e8f0ff'),L=1.02,wave=.045,line='fem',up=.20,back=-.46,sp=.72,rings=[(17,1.,.95,78),(15,1.05,1.1,94),(11,1.05,1.15,110)],bang=curtain(1.0,.0135,.020))
+    h=cut(c,('#120a0c','#3a1c20','#eef4ff'),[
+        dict(n=17,az=(80,280),e0=40,e1=-18,w=.0190,out=.014,L=.62,g=.42,lift=.10,wave=.030,bk=-.45),
+        dict(n=17,az=(68,292),e0=60,e1=2,w=.0200,out=.022,L=.46,g=.40,lift=.18,wave=.030,bk=-.45),
+        dict(n=15,az=(58,302),e0=78,e1=26,w=.0205,out=.030,L=.080,g=.20,lift=.50),
+        dict(n=12,az=(42,318),e0=88,e1=48,w=.0205,out=.036,L=.075,g=.05,lift=.62)],
+        [(k*a,k*x,k*x2,y_,w_) for k in(1,-1) for a,x,x2,y_,w_ in((60,.080,.098,-.075,.0150),(47,.068,.092,-.030,.0155),(33,.050,.080,.012,.0150),(20,.030,.062,.040,.0145),(8,.012,.034,.060,.0130))],seed=9)
     # vương miện sừng rồng: phải lửa, trái băng
     X=np.linspace(-88,88,60);P.append(tube(np.array([h.scalp(x,40-9*(abs(x)/92)**2,.013)[0] for x in X]),.0066,'gold',raw_=True,k=8,flat=.55,w='head'));p,d=h.scalp(0,39,.014);P+=gem(p,d,A(0,1,0),.0100,.018,'gemi','gold','drop',w='head')
     for k in(1,-1):

@@ -319,7 +319,12 @@ def evangeline(b,D):
         k=1 if S=='L' else -1;L=b.limbs['ua'+S];F=b.limbs['fa'+S];sh=b.j['sh'+S];el=b.j['el'+S];d=nrm(el-sh)
         P+=[ball(sh+d*.030,.047,'porc','sh'+S,22),ring3(.047,.0040,'gold',34,w='sh'+S,o=sh+d*.052,M=align(d)@rotx(math.pi/2)),ball(el,.0375,'porc','el'+S,20),ring3(.0375,.0036,'gold',30,w='sh'+S,o=el-d*.016,M=align(d)@rotx(math.pi/2)),ring3(.0375,.0036,'gold',30,w='el'+S,o=el+d*.018,M=align(d)@rotx(math.pi/2))]
         P+=LS(bagsleeve(b,S,t0=.42,L=.34,D=.36,wd=.058,mat='velv',lin='cri',trim='gold',tw=.0060));P+=cuffs(b,S,'ua',((.40,.030),),'velv','gold',.007,gemm='gem');P+=arm(b,S,mat='gold',claw=.012,spk=0,elbow=False,cuff=False,fil=False,gemm='gem',rere=False,glove='porc');P+=leg(b,S,mat='metal',trim='gold',knee=False,thigh=False,sab=True,heel=.062,point=1.2,flare=.010,gemm='gem')
-    h=hairF(b,f,D,M,P,('#6a4018','#d8a050','#fff0c0'),L=.86,w=.0215,grav=.42,wave=.052,wf=4.2,side=((.060,.56,.0165),(.068,.66,.0180),(.074,.74,.0185)),bang='fringe',streak=.24)
+    from types import SimpleNamespace as NS_;from cut import cut
+    h=cut(NS_(b=b,f=f,M=M,D=D,P=P),('#7a4c1c','#dca858','#fff0c0'),[
+        dict(n=19,az=(70,290),e0=40,e1=-14,w=.0205,out=.018,L=.66,g=.46,lift=.10,wave=.040,bk=-.40),
+        dict(n=17,az=(60,300),e0=62,e1=2,w=.0210,out=.026,L=.50,g=.44,lift=.16,wave=.040,bk=-.36),
+        dict(n=15,az=(52,308),e0=88,e1=12,w=.0215,out=.032,L=.34,g=.44,lift=.16,wave=.034,bk=-.30)],
+        [(k*a,k*x,k*x2,y_,w_) for k in(1,-1) for a,x,x2,y_,w_ in((60,.082,.104,-.190,.0170),(48,.073,.092,-.110,.0165),(35,.054,.068,.046,.0150),(22,.035,.045,.056,.0150),(9,.013,.018,.062,.0145))],line='fem',seed=6,streak=.24)
     P+=[setattr(q,'w','head') or q for q in xf(LS(crown(b,f,n=7,h=.062,r=.052,y=.0,mat='gold',trim='gold',gemm='gem',front=1.2,a=180,kind='spike',tilt=0,band=.014,wid=.0085)),None,(0,0,0))] if 0 else []
     o=H+A(.046,.170,.030);R_=rotz(-.30)@rotx(-.10)
     P.append(xf(lathe([(0,.0),(.088,.0),(.094,.004),(.088,.010),(.052,.012),(.050,.070),(.054,.076),(.048,.080),(0,.078)],'velv',36,w='head'),R_,o));P.append(xf(ring3(.0525,.0055,'gold',36,w='head',o=(0,.018,0),M=rotx(math.pi/2)),R_,o));P.append(xf(ring3(.092,.0038,'gold',44,w='head',o=(0,.004,0),M=rotx(math.pi/2)),R_,o))

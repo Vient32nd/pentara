@@ -1,13 +1,36 @@
 """q19.py: Valen (mắt đỏ nuốt không gian), Kestra (thần không gian), Balgor (quỷ đỏ xé trời)"""
 from q13 import *
+from cut import cut
 import q12 as _q;_q.HERO12={}
 def dag_(*a,**k):
     from q16 import dag_ as f;return f(*a,**k)
 # ---- 1. Valen Scarletgaze: áo dài đen đỏ, hào quang tia vàng đỏ, con mắt đỏ rực
 def f_valen(c):
-    ch=c.Lv['chest'];suit(c,'white','noir',y1=-.03,vest='wine',fl=.50,cuff='metal');blt(c,'leather',(.028,.034),.052);tas(c,((46,.22),(78,.24)));pads(c,1.08,2,'metal',(0,),'gold',L=.11);limbs(c,'metal','leather',claw=.012,heel=.028,thigh=True)
-    cp(c,'noir','blod',y1=-.04,a0=80,flare=.84);col(c,'noir','blod',.20,58,.13)
-    hM(c,('#08070a','#1c1418','#a81824'),L=.36,w=.0185,grav=.24,wave=.016,line='peak',up=.72,back=-.62,bk=-.30,sp=.55,bang=[(-46,-.066,-.096,-.050,.0150),(-32,-.050,-.082,-.030,.0155),(-18,-.030,-.060,-.018,.0155),(-6,-.012,-.040,.006,.0145),(8,.010,.020,.052,.0125),(22,.034,.058,.036,.0135),(36,.054,.082,.004,.0140),(49,.070,.098,-.040,.0135)])
+    ch=c.Lv['chest'];b=c.b;P=c.P;y=c.y;sh=c.Lv['sh'];wy=c.Lv['waist']
+    # giáp ngực sơn mài đen viền vàng, giáp vai lệch: bên phải ba lớp gai, bên trái nhỏ
+    plate_(c,4);pads(c,1.30,3,'metal',(-44,-15,15,44),'scar',L=.16,tilt=17,side='R');pads(c,1.10,3,'metal',(0,),'scar',L=.12,tilt=12,side='L');blt(c,'metal',(.036,.040),.056);tas(c,((30,.24),(58,.29),(88,.26)))
+    limbs(c,'metal','metal',claw=.018,heel=.030,thigh=True,ks=.032)
+    # tà áo hai lớp: ngoài đen thêu vàng, trong đỏ thẫm
+    sk2(c,'noir','blod',y1=-.05,ys=-.01,fl=.62,fm='blod')
+    # áo choàng dài sau lưng, cổ áo thấp ôm vai, lông thú đen viền cổ
+    cp(c,'noir','blod',y1=-.05,a0=82,flare=.94);col(c,'noir','blod',.115,66,.09);fur(c,'furr',.034,40,.066,.078,12)
+    for S in 'LR':P+=cuffs(b,S,'ua',((.30,.030),(.52,.044),(.76,.030)),'metal','gold',.010,gemm='gem')
+    # con mắt đỏ khảm giữa ngực, tia vàng toả hai bên
+    q=c.T(np.array([0.]),np.array([ch-.012]),.066)[0];P+=[ring3(.044,.0055,'gold',44,w='chest',o=q),ring3(.056,.0025,'glow',44,w='chest',o=q)]+gem(q+A(0,0,.004),A(0,0,1),A(0,1,0),.017,.034,'gem','gold','rhomb',w='chest')
+    for k in(1,-1):
+        for i_,(an,l) in enumerate(((78,.120),(56,.095),(100,.088),(34,.070),(124,.066))):
+            d=A(k*math.sin(an*D2),math.cos(an*D2),-.10);p0=q+d*.052;P.append(sp([p0,p0+d*l*.5+A(0,0,-.006),p0+d*l+A(0,0,-.030)],.0125,.0055,'gold','chest','scar' if i_<1 else None,n=12,prof=PR([0,.25,1],[.6,1,0])))
+    # dây xích vàng ba tầng vắt từ vai xuống hông, có ngọc
+    for m_ in range(3):
+        t=np.linspace(0,1,30);X=T_=c.T(lerp(-46,30-10*m_,t),lerp(sh-.045,ch-.085-.034*m_,t)-.030*np.sin(t*math.pi),.062+.004*m_);P.append(tube(X,.0036,'gold',raw_=True,k=6,w='chest'))
+        for z_ in(7,15,23):P.append(ball(X[z_]+A(0,0,.004),.0072,'gem' if z_==15 else 'gold','chest',12))
+    # tóc: đen, cắt lớp, mái dài lệch che nửa mắt trái, gáy dài nhọn, ngọn đỏ
+    cut(c,('#0b080b','#251218','#d01c2c'),[
+        dict(n=17,az=(72,288),e0=34,e1=-22,w=.0185,out=.012,L=.115,g=.55,lift=.10,tw=lambda a:0),
+        dict(n=17,az=(62,298),e0=56,e1=2,w=.0200,out=.020,L=.085,g=.35,lift=.42),
+        dict(n=15,az=(54,306),e0=74,e1=24,w=.0205,out=.028,L=.070,g=.15,lift=.62),
+        dict(n=12,az=(40,320),e0=88,e1=48,w=.0200,out=.034,L=.060,g=.05,lift=.70)],
+        [(58,.078,.098,-.030,.0145),(-60,-.078,-.100,-.050,.0150),(-46,-.066,-.090,-.028,.0155),(44,.060,.084,.012,.0145),(-31,-.046,-.072,.038,.0140),(30,.044,.070,.046,.0135),(-16,-.022,-.046,.052,.0135),(17,.026,.052,.036,.0140),(4,.004,.024,.010,.0130),(-6,-.010,-.014,.056,.0120)],seed=11)
     # vầng hào quang: tia dài ngắn xen kẽ, vòng khắc và con mắt nhỏ trên đỉnh
     W='@halo';o=A(0,ch+.36,-.30);R=.40;c.P+=[ring3(R,.0100,'gold',120,w=W,o=o),ring3(R*.88,.0040,'glow',110,w=W,o=o),ring3(R*1.13,.0050,'gold',120,w=W,o=o)]
     for j in range(36):
@@ -27,11 +50,15 @@ def f_valen(c):
     # kiếm mảnh lưỡi đỏ
     W='@weapon';c.P+=[tube(np.array([[0,-.12,0],[0,0,0],[0,.10,0]]),.0135,'leather',raw_=True,k=12,w=W),ball(A(0,-.14,0),.019,'gem',W,16),ring3(.034,.0065,'gold',30,w=W,o=A(0,.115,0),M=Z90)]+[sp([A(k*.01,.110,0),A(k*.060,.118,0),A(k*.105,.085,0)],.020,.011,'gold',W,n=14) for k in(1,-1)]
     c.P.append(blade_(A(0,.120,0),A(0,1,0),1.08,.027,.0085,'steel',W,'scar',bend=.42));c.P.append(tube(np.array([[.42*1.08*.10*(i/14)**1.9*1.9,.17+.060*i,.0070] for i in range(15)]),.0034,'glow',raw_=True,k=5,w=W,taper=lambda t:np.interp(t,[0,.2,1],[.6,1,.1])));wpn(c,'R',False)
-Z('valen','M',('#fff0ea','#ff2a3a','#8a4aff'),'#ff2238','#ffd0b8',dict(eyeh=.80,browang=.30,browth=1.0,tilt=.010,low=1.02),dict(iris='#ff1028',iris2='#ffb0a0',brow='#0c080a',line='#080406',lips='#9a5a5c',shad=.85,shadow='#5a0c18',blush=.02,contour=.70,emit=5.5),'#f0dcd6',dict(main='#1a1416',mainm=.95,mainr=.18,coat=1.,gold='#e8b070',goldr=.14,suit='#0c080a',cloth='#140c0e',lining='#a00c1c',gem='#ff1a30',gemk=3.4,glow='#ff8a7a',boot='#141012',glove='#0e0a0c',leather='#1c1214',steel='#f0dce0',white=SM('#ece4e2',.6,sheen=.4),scar=dict(c='#ff1a2e',rough=.14,coat=1.,emit=1.9,ec='#ff0a20'),scle=dict(c='#fff2ee',rough=.10,coat=1.,emit=.25,ec='#ff9a90'),inkk=SM('#0a0204',.2,coat=1.)),[('noir',('#1e1518','#120c0e','#0a0607'),'#8a1420','stripe',dict(n=(9,1),k=.45,sheen=.8)),('wine',('#6a101c','#34080e'),'#f0a878','dia',dict(n=(16,22),k=.5)),('blod',('#c8142a','#7a0a18','#2c0408'),'#ff8a6a','sun',dict(n=(4,6),k=.4,sheen=.9))],f_valen,hh=1.95,uni=1.11,shoulder=1.24,armT=1.06,chestx=1.05,curlR=64,curlL=26)
+Z('valen','M',('#fff0ea','#ff2a3a','#8a4aff'),'#ff2238','#ffd0b8',dict(eyeh=.80,browang=.30,browth=1.0,tilt=.010,low=1.02),dict(iris='#ff1028',iris2='#ffb0a0',brow='#0c080a',line='#080406',lips='#9a5a5c',shad=.85,shadow='#5a0c18',blush=.02,contour=.70,emit=5.5),'#f0dcd6',dict(main='#191114',mainm=.95,mainr=.15,coat=1.,gold='#f0b45c',goldr=.14,suit='#0c080a',cloth='#140c0e',lining='#a00c1c',gem='#ff1a30',gemk=3.4,glow='#ff8a7a',boot='#141012',glove='#0e0a0c',leather='#1c1214',steel='#f0dce0',white=SM('#ece4e2',.6,sheen=.4),furr=SM('#1c1012',.7,sheen=1.),scar=dict(c='#ff1a2e',rough=.14,coat=1.,emit=1.9,ec='#ff0a20'),scle=dict(c='#fff2ee',rough=.10,coat=1.,emit=.25,ec='#ff9a90'),inkk=SM('#0a0204',.2,coat=1.)),[('noir',('#1e1518','#120c0e','#0a0607'),'#8a1420','stripe',dict(n=(9,1),k=.45,sheen=.8)),('wine',('#6a101c','#34080e'),'#f0a878','dia',dict(n=(16,22),k=.5)),('blod',('#c8142a','#7a0a18','#2c0408'),'#ff8a6a','sun',dict(n=(4,6),k=.4,sheen=.9))],f_valen,hh=1.95,uni=1.11,shoulder=1.24,armT=1.06,chestx=1.05,curlR=64,curlL=26)
 # ---- 2. Kestra Skyfold: thần không gian, tóc bob bạc, vòng thiên cầu
 def f_kestra(c):
     ch=c.Lv['chest'];dress(c,'metal','cos_',top=.030,armor=1);sk2(c,'cos_','dawn_',y1=.02,ys=.10,fl=.60);blt(c,'metal',(.026,.030),.040);tas(c,((40,.20),(74,.22)));pads(c,.96,2,'metal',(),'gold',tilt=16);limbs(c,'metal','metal',claw=.0,heel=.052,thigh=True);cp(c,'cos_','dawn_',y1=.02,a0=62,flare=.90);col(c,'cos_','dawn_',.13,62,.12)
-    h=hF(c,('#6a7ab8','#dce6ff','#ffffff'),L=.235,w=.0195,wave=.006,grav=.60,side=((.056,.012,.0165),(.064,.004,.0180),(.070,.0,.0180)),bang='blunt',up=.42,back=-.35,rings=[(19,1.,.95,72),(17,1.05,1.05,90),(13,1.05,1.12,106)]);tiara(c,h,3,.055,'gold',36,wd=.0100)
+    h=cut(c,('#7a86c4','#dfe8ff','#ffffff'),[
+        dict(n=19,az=(66,294),e0=40,e1=-12,w=.0190,out=.020,L=.150,g=.85,lift=.04,tip=2.2),
+        dict(n=19,az=(58,302),e0=62,e1=0,w=.0205,out=.027,L=.125,g=.80,lift=.05,tip=2.2),
+        dict(n=17,az=(50,310),e0=88,e1=8,w=.0215,out=.033,L=.110,g=.75,lift=.05,tip=2.0)],
+        [(k*a,k*x,k*x2,y_,w_) for k in(1,-1) for a,x,x2,y_,w_ in((58,.080,.094,-.105,.0165),(47,.071,.090,-.060,.0160),(35,.053,.066,.052,.0150),(22,.035,.043,.058,.0150),(9,.013,.016,.062,.0145))],line='fem',seed=5);tiara(c,h,3,.055,'gold',36,wd=.0100)
     # thiên cầu sau lưng: ba vành nghiêng, hành tinh nhỏ, vạch khắc
     W='@halo';o=A(0,ch+.30,-.34);R=.54;c.P+=[ring3(R,.0110,'gold',130,w=W,o=o),ring3(R*.93,.0042,'glow',130,w=W,o=o),ring3(R*.78,.0065,'metal',120,w=W,o=o,M=rotx(.42)),ring3(R*.70,.0040,'glow',110,w=W,o=o,M=rotx(.42)),ring3(R*.86,.0060,'gold',120,w=W,o=o,M=roty(.45)@rotx(-.2))]
     for j in range(36):a=j/36*2*math.pi;d=A(math.sin(a),math.cos(a),0);c.P.append(tube([o+d*R,o+d*R*(1.05 if j%3 else 1.11)],.0036,'gold',raw_=True,k=5,w=W))

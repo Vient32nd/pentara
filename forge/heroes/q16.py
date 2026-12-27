@@ -1,5 +1,6 @@
 """q16.py: Evander (vạn ảnh), Caelan (chém rách không gian), Orion (cổng dịch chuyển), Bodhi (nghìn tay nghìn mắt)"""
 from q13 import *
+from cut import cut
 import q12 as _q;_q.HERO12={}
 def dag_(W,L=.62,m='steel',e='glow',bend=.5):
     P=[tube(np.array([[0,-.09,0],[0,.0,0],[0,.09,0]]),.0130,'leather',raw_=True,k=11,w=W),ball(A(0,-.108,0),.017,'gem',W,14)]+[ring3(.0150,.0033,'gold',18,w=W,o=A(0,y,0),M=Z90) for y in(-.085,0,.085)]
@@ -7,15 +8,41 @@ def dag_(W,L=.62,m='steel',e='glow',bend=.5):
     P.append(tube(np.array([[bend*L*.10*(i/11)**2,.13+i*L*.052,.0060] for i in range(12)]),.0040,e,raw_=True,k=5,w=W,taper=lambda t:np.interp(t,[0,.3,1],[.7,1,.1])));return P
 # ---- 1. Evander: bóng gương, nghìn phân thân
 def f_evander(c):
-    suit(c,'white','velv',y1=.02,vest='vest',fl=.50,cuff='leather');blt(c,'metal',h=.05);tas(c,((40,.24),(72,.26)));pads(c,1.12,3,'metal',(-24,0,24),'metal',L=.12,tilt=14);limbs(c,'metal','metal',claw=.010,heel=.026,thigh=True)
-    cp(c,'velv','teal_',y1=-.02,a0=78,flare=.80);col(c,'velv','teal_',.16,54,.10);hM(c,('#07080d','#1a2230','#c8e8f0'),L=.135,w=.0165,grav=.10,wave=.006,line='peak',up=.95,back=-.75,bk=-.30,sp=.45,bang=SIDE)
+    ch=c.Lv['chest'];sh=c.Lv['sh'];b=c.b;P=c.P;g_=np.random.default_rng(8)
+    # giáp gương: ngực thép đen bóng, nẹp bạc, tà nhung xanh thẫm hai lớp
+    plate_(c,4);blt(c,'metal',(.036,.040),.054);tas(c,((32,.25),(60,.30),(88,.24)));sk2(c,'velv','teal_',y1=-.05,ys=.0,fl=.60,fm='teal_');limbs(c,'metal','metal',claw=.014,heel=.028,thigh=True,ks=.030)
+    pads(c,1.18,3,'metal',(0,),'mirr',L=.10,tilt=14)
+    # vai: mảnh gương vỡ xếp quạt, bên trái cao hơn
+    for k,n_,L0 in((1,7,.25),(-1,5,.19)):
+        w_={'chest':.4,('shL' if k>0 else 'shR'):.6};o=c.T(np.array([k*78.]),np.array([sh-.005]),.075)[0]
+        for i in range(n_):
+            a=lerp(8,98,i/(n_-1))*D2;d=nrm(A(k*math.sin(a),math.cos(a),-.30));l=L0*(.72+.5*math.sin(i/(n_-1)*math.pi))*g_.uniform(.9,1.1);p0=o+d*.030+A(0,.006*i%.012,-.014*(i%2));P.append(sp([p0,p0+d*l*.42,p0+d*l],.031,.0060,'mirr' if i%3 else 'teag',w_,'gold',n=9,ref=A(0,.2,1),prof=PR([0,.30,.55,1],[.45,1,.80,0])))
+    cp(c,'velv','teal_',y1=-.05,a0=80,flare=.92);col(c,'velv','teal_',.105,64,.08)
+    for S in 'LR':P+=cuffs(b,S,'ua',((.30,.030),(.52,.044),(.76,.030)),'metal','gold',.010,gemm='gem')
+    # lõi gương giữa ngực: mảnh vỡ toả ra
+    q=c.T(np.array([0.]),np.array([ch-.010]),.064)[0];P+=gem(q+A(0,0,.006),A(0,0,1),A(0,1,0),.022,.034,'gem','gold','rhomb',w='chest')
+    for i in range(10):
+        a=(i+.5)/10*2*math.pi;d=A(math.sin(a),math.cos(a),-.12);l=.052+.030*(i%2)+.022*abs(math.sin(a));P.append(sp([q+d*.022,q+d*(.022+l*.45),q+d*(.022+l)+A(0,0,-.010)],.0140,.0045,'mirr' if i%2 else 'teag','chest','gold',n=8,prof=PR([0,.4,1],[.5,1,0])))
+    # vầng gương vỡ sau lưng
+    W='@halo';o=A(0,ch+.34,-.32);R=.40;P+=[ring3(R,.0085,'gold',120,w=W,o=o),ring3(R*.93,.0034,'glow',110,w=W,o=o)]
+    for i in range(22):
+        a=i/22*2*math.pi+g_.uniform(-.05,.05);d=A(math.sin(a),math.cos(a),0);s_=np.cross(d,A(0,0,1));l=(.27 if i%4==0 else .16 if i%2 else .11)*g_.uniform(.9,1.15);r0=R+.012;P.append(sp([o+d*r0,o+d*(r0+l*.4)+s_*g_.uniform(-.012,.012),o+d*(r0+l)],.032 if i%4==0 else .022,.0065,'mirr' if i%3 else 'teag',W,'gold' if i%4==0 else None,n=8,prof=PR([0,.35,1],[.35,1,0])))
+    for i in range(6):a=i/6*2*math.pi+.26;d=A(math.sin(a),math.cos(a),0);P+=gem(o+d*R,A(0,0,1),d,.011,.018,'gem','gold','rhomb',w=W,claws=0)
+    c.ND['halo']=dict(parent='chest',pivot=o.tolist(),anim='spin',sp=-.05)
+    # tóc: cắt lớp, vuốt hết sang trái như có gió, ngọn bạc xanh
+    cut(c,('#0a1016','#16323c','#a8f4f0'),[
+        dict(n=17,az=(74,286),e0=34,e1=-18,w=.0175,out=.010,L=.060,g=.45,lift=.10,tw=8),
+        dict(n=16,az=(64,296),e0=56,e1=8,w=.0190,out=.020,L=.065,g=.20,lift=.40,tw=16),
+        dict(n=14,az=(58,302),e0=74,e1=32,w=.0200,out=.030,L=.075,g=.05,lift=.62,tw=24),
+        dict(n=11,az=(44,316),e0=88,e1=52,w=.0200,out=.038,L=.080,g=-.05,lift=.75,tw=30)],
+        [(-60,-.079,-.096,-.004,.0135),(58,.080,.102,-.034,.0145),(-46,-.066,-.078,.026,.0140),(47,.066,.096,-.008,.0150),(-33,-.050,-.050,.040,.0145),(35,.050,.086,.010,.0150),(-20,-.032,-.020,.034,.0150),(22,.030,.068,.026,.0150),(-7,-.012,.016,.026,.0150),(8,.010,.044,.032,.0145)],seed=4,streak=.30)
     for S,W in(('R','@weapon'),('L','@weapon2')):c.P+=dag_(W,.70,'steel','glow',.35);wpn(c,S,W=W[1:])
     # mảnh gương bay quanh
     def mir(W,i):
         s=.8+.35*(i%3);q=[[0,-.13*s,0],[.050*s,-.02*s,0],[.020*s,.13*s,0],[-.046*s,.04*s,0]];g=lambda u,v:np.stack([(u-.5)*.095*s*np.sin(np.clip(v,.02,.98)*math.pi)**.7+(v-.5)*.02,(v-.5)*.27*s,0*u],-1)
         return [plate(g,'mirr','gold',tw=.0028,nu=6,nv=10,sides='blr',out=A(0,0,1),back=True,backmat='mirr',w=W,name='mir')]
     orbs(c,9,mir,r=1.0,y=1.12,sp_=.42,tilt=.22)
-Z('evander','M',('#f0fbff','#3ad8d0','#7a8aff'),'#4ae0d8','#c8d4ff',dict(eyeh=.75,browang=.32,browth=1.05,tilt=.010,low=1.02),dict(iris='#2ad8d0',iris2='#f0ffff',brow='#0a0c12',line='#06080c',lips='#9a6864',shad=.7,shadow='#1a4a5a',blush=.03,contour=.66,emit=3.2),'#ecd2c4',dict(main='#1c2834',mainm=.95,mainr=.18,coat=1.,gold='#d4dce6',goldr=.14,suit='#0a0d13',cloth='#101820',lining='#1a7a80',gem='#2affee',gemk=2.8,glow='#aafff8',boot='#141c26',glove='#0e131a',leather='#141a22',steel='#dcf4ff',white=SM('#e8eef2',.6,sheen=.4),teal_=SM('#0e6a70',.4,sheen=.9),mirr=dict(c='#e8faff',metal=1.,rough=.03,coat=1.)),[('velv',('#14323c','#0c2028','#060f14'),'#a8c8d0','dia',dict(n=(8,12),k=.4,sheen=.9)),('vest',('#2a8a90','#145058'),'#e0f0f4','dia',dict(n=(16,22),k=.5))],f_evander,hh=1.94,uni=1.11,shoulder=1.24,armT=1.06,chestx=1.05,curlR=64,curlL=64)
+Z('evander','M',('#f0fbff','#3ad8d0','#7a8aff'),'#4ae0d8','#c8d4ff',dict(eyeh=.75,browang=.32,browth=1.05,tilt=.010,low=1.02),dict(iris='#2ad8d0',iris2='#f0ffff',brow='#0a0c12',line='#06080c',lips='#9a6864',shad=.7,shadow='#1a4a5a',blush=.03,contour=.66,emit=3.2),'#ecd2c4',dict(main='#1c2834',mainm=.95,mainr=.18,coat=1.,gold='#d4dce6',goldr=.14,suit='#0a0d13',cloth='#101820',lining='#1a7a80',gem='#2affee',gemk=2.8,glow='#aafff8',boot='#141c26',glove='#0e131a',leather='#141a22',steel='#dcf4ff',white=SM('#e8eef2',.6,sheen=.4),teal_=SM('#0e6a70',.4,sheen=.9),mirr=dict(c='#e8faff',metal=1.,rough=.04,coat=1.,emit=.10,ec='#8af0ff'),teag=dict(c='#1ea8a8',metal=.7,rough=.10,coat=1.,emit=.45,ec='#2af0e8')),[('velv',('#14323c','#0c2028','#060f14'),'#a8c8d0','dia',dict(n=(8,12),k=.4,sheen=.9)),('vest',('#2a8a90','#145058'),'#e0f0f4','dia',dict(n=(16,22),k=.5))],f_evander,hh=1.94,uni=1.11,shoulder=1.24,armT=1.06,chestx=1.05,curlR=64,curlL=64)
 # ---- 2. Caelan: thanh gươm chém rách không gian
 def f_caelan(c):
     ch=c.Lv['chest'];plate_(c,4);pads(c,1.24,3,'metal',(-40,-14,14,40),'metal',L=.17,tilt=16);blt(c,'metal',(.036,.036),.054);tas(c,((34,.27),(66,.29)));sk2(c,'void_','sky',y1=-.05,ys=-.02,fl=.62,fm='void_');limbs(c,'metal','metal',claw=.018,heel=.028,thigh=True,ks=.034)

@@ -109,3 +109,5 @@ const choSeq=id=>{const[g,c,t,c2,t2,e,l]=CHO[id],P=[['g',SG.g[g]],['c',SG.c[c]],
  mv.push([t0+.80,4.1,X.mv||'peak']);if(X.mv)mv.push([t0+.9,3.9,'peak']);mv.push([t1,te,'end']);
  SIGX.cl=()=>{for(const e of L0)if(e&&e.m)e.m.visible=false;SIGX.cl=null};play({J},'xa');J.sf={t:0,ev,mv,s};return true}}
 }
+// Alaric giữ nguyên bộ màn mực cũ
+delete SIGX.alaric;

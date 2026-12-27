@@ -164,3 +164,7 @@ Tướng chỉ lấy bằng cách đổi: thêm vào `GXR` (tướng cần có) 
 
 ## Tuyệt dáng (TUYỆT DÁNG) cho EX/SX/GX
 `game3/src/79e_signature.js`: bảng `SIGX` theo id: `p` dáng lấy đà, `f` dáng chốt, `mv` (lift/step), `x(u)` hiệu ứng. Thử bằng `node t/sg.mjs id1,id2 1.6,2.6`.
+
+## Tóc và thẻ (chuẩn mới, 27/12)
+- Tóc: dùng `cut(...)` trong `forge/heroes/cut.py`, đừng dùng `hM/hF` cho tóc mới vì chân tóc bị cục như tóc xoắn. Mẫu: Valen, Kestra (`q19.py`), Evander (`q16.py`), Leoric (`q15.py`), Evangeline (`q11.py`).
+- Thẻ bậc Tối thượng: trong `cards/cfg.mjs` dùng `sx:1, ik:{hips,chest,hR,hL,dR,dL,head,hs…}` để đặt dáng riêng; cỡ đầu `S` khoảng .095 đến .103; nền riêng ở `cards/bgx.py`.
