@@ -1,0 +1,36 @@
+/* ============================================================ TRẬN NHẬP MÔN: trước lần đăng ký đầu tiên, làm đúng từng bước là thắng. Giữ Space để bỏ qua */
+const TUTK='pentara-tut',TUT={on:0,i:0,k:0,res:null,sk:0,sp:0,
+  need(){let d=0;try{d=localStorage.getItem(TUTK)}catch(e){}return!d&&!S.tut&&!NET.u&&S.win+S.loss===0&&!TEST},
+  mark(){S.tut=1;try{localStorage.setItem(TUTK,'1')}catch(e){}save()},
+  // n: việc cần làm, k: phím, q: Silas nói gì, go: vào bước, ok(dt): trả về tiến độ 0..1, hl: nút sáng lên
+  L:[
+   {n:'Nhìn quanh',d:'Rê chuột để xoay tầm nhìn',k:['Chuột'],t:'Vuốt nửa phải màn hình',q:'Lại một kẻ dám mở mắt trong điện của ta.',go(T){T.y0=G.f[0].yaw;T.s=0},ok(T){const f=G.f[0];T.s+=abs(f.yaw-T.y0);T.y0=f.yaw;return T.s/1.5}},
+   {n:'Bước tới vòng sáng',d:'Di chuyển bằng bốn phím',k:['W','A','S','D'],t:'Kéo cần bên trái',q:'Lại gần đây. Để ta nhìn cho rõ.',go(T){const f=G.f[0],d=fwd(f).setY(0).normalize(),p=f.pos.clone().addScaledVector(d,7);p.y=W.ground(p.x,p.z,f.pos.y+2);T.p=p;T.mk(p)},ok(T){const f=G.f[0],d=hypot(f.pos.x-T.p.x,f.pos.z-T.p.z);return clamp(1-(d-1.4)/5.6)}},
+   {n:'Nhảy',d:'Nhấn một cái để nhảy, hai cái để nhảy đôi',k:['Space'],t:'Chạm nút nhảy',q:'Chim sẻ.',hl:'',go(T){T.s=0;T.g=1},ok(T){const f=G.f[0];if(T.g&&!f.gr&&f.vel.y>1){T.s++;T.g=0}if(f.gr)T.g=1;return T.s}},
+   {n:'Lướt né',d:'Vừa chạy vừa nhấn để lướt qua đòn đánh',k:['Shift'],t:'Chạm nút lướt',q:'Nhanh đấy, nhưng ta có một nghìn con mắt.',hl:'#xD',go(T){T.s=0;T.g=0},ok(T){const f=G.f[0];if(f.dash&&!T.g){T.s++;T.g=1}if(!f.dash)T.g=0;return T.s/2}},
+   {n:'Đánh thường',d:'Đưa Silas vào vòng ngắm rồi giữ phím 1 hoặc chuột trái',k:['1','Chuột trái'],t:'Giữ nút đánh',q:'Đó là đòn đánh hay một lời chào?',hl:'.s-b',go(T){T.h0=G.f[0].dealt},ok(T){return(G.f[0].dealt-T.h0)/110}},
+   {n:'Đỡ đòn',d:'Silas sắp bắn, giữ chuột phải hoặc phím C để chặn',k:['Chuột phải','C'],t:'Giữ nút đỡ',q:'Đỡ thử con mắt này xem.',hl:'#xG',go(T){T.s=0;T.sh=1.1},ok(T,dt){const f=G.f[0],b=G.f[1];T.sh-=dt;if(T.sh<0){T.sh=2.1;b.atk=0;b.cast=null;tryBasic(b)}if(T.blk){T.s+=T.blk;T.blk=0}return T.s/2}},
+   {n:'Chiêu 2: Bạch Long Phá',d:'Thả linh hồn rồng trắng lao thẳng vào địch',k:['2'],t:'Chạm chiêu 2',q:'Rồng ư? Ta từng đếm vảy của chúng.',sk:'q',hl:'.s-q'},
+   {n:'Chiêu 3: Thăng Long Trảm',d:'Lướt tới chém hất địch lên trời, tốt nhất khi đứng gần',k:['3'],t:'Chạm chiêu 3',q:'Ngươi… chạm được vào ta?',sk:'r',hl:'.s-r'},
+   {n:'Chiêu phụ: Long Lân',d:'Rồng cuộn quanh người thành khiên, dùng lúc sắp bị đánh',k:['0'],t:'Chạm chiêu phụ',q:'Trốn sau lưng con thú đó cũng vô ích.',sk:'e',hl:'.s-e'},
+   {n:'Tuyệt kỹ: Bạch Long Giáng Thế',d:'Năng lượng đã đầy, gọi rồng xuống kết liễu Silas',k:['4'],t:'Chạm tuyệt kỹ',q:'Khoan… ánh sáng đó…',fin:1,hl:'.s-u',go(T){T.used=0},ok(T,dt){const f=G.f[0];if(f.en<100&&!T.used&&!G.cine)f.en=min(100,f.en+dt*75);return G.phase!=='fight'?1:0}}],
+  async run(){this.on=1;this.i=0;this.k=0;this.sp=0;this.res=null;const p=new Promise(r=>this.res=r),mi=max(0,MAPS.findIndex(m=>m.id==='castle')),own=S.own.drake;S.own.drake=5;await startMatch({mode:'tut',me:'drake',foe:'ozrath',map:mi,diff:0,lv:3});if(own)S.own.drake=own;else delete S.own.drake;if(!this.on)return p;if(G.mode!=='tut'){this.end();return p}
+    G.tp=1;G.ui=2;$('#tuI').hidden=$('#tuS').hidden=false;$('#tuG').focus({preventScroll:true});return p},
+  begin(){if(!G.tp)return;G.tp=0;G.ui=0;$('#tuI').hidden=true;$('#tut').hidden=false;Snd.init();Snd.p('click');if(!IN.touch)capture()},
+  mk(p){this.un();const g=new THREE.Group(),a=new THREE.Mesh(GEO.cone,fxm('pillar','#ffe2a0',{b:1.3,a:.5})),b=new THREE.Mesh(GEO.ground,addM(sig(CID.drake),'#ffe2a0',{b:1.3}));a.rotation.x=PI;a.scale.set(1.3,7,1.3);b.position.y=.06;b.scale.setScalar(2.6);g.add(a,b);g.position.copy(p);scene.add(g);this.g=g},
+  un(){if(this.g){FX.kill?FX.kill(this.g):scene.remove(this.g);scene.remove(this.g);this.g=null}},
+  show(){const s=this.L[this.i];$('#tuN').textContent=s.n;$('#tuD').textContent=IN.touch?s.t:s.d.replace(/phím ([1C])\b/,(_,k)=>'phím '+KB.nm(k==='1'?'Digit1':'KeyC'));$('#tuK').innerHTML=IN.touch?'':s.k.map(k=>`<kbd>${k==='Space'?KB.nm(k):k==='Shift'?KB.nm('ShiftLeft'):/^[A-Z]$/.test(k)?KB.nm('Key'+k):/^\d$/.test(k)?KB.nm('Digit'+k):k}</kbd>`).join('');$('#tuC').textContent=`Bước ${this.i+1} trên ${this.L.length}`;$('#tuQ').textContent=s.q||'';const q=$('#tuQ');q.classList.remove('go');void q.offsetWidth;q.classList.add('go');for(const e of $$('#hud .tk'))e.classList.remove('tk');const h=s.hl&&$('#hud '+s.hl);if(h)h.classList.add('tk');const t=$('#tut');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')},
+  // Silas đứng nhìn, không tự ra đòn trừ bước đỡ
+  foe(f,dt){f.wish.set(0,0,0);const p=G.f[0],d=_v.subVectors(ctr(p),f.pos);f.yaw=atan2(-d.x,-d.z);f.pitch=0;f.guard=0;const q=hypot(d.x,d.z);if(this.i>=2&&q>13&&!f.cast&&!G.cine)f.wish.set(d.x/q,0,d.z/q)},
+  floor(e){return e.isP?.40:this.i>=this.L.length-1?0:.26},
+  tick(dt){if(G.phase!=='fight'||G.tp)return;const s=this.L[this.i],p=G.f[0],b=G.f[1];if(!s)return;if(!this.st){this.st=1;this.k=0;this.w=0;s.go&&s.go(this);this.show()}
+    p.hp=max(p.hp,p.max*.4);p.sta=max(p.sta,45);if(!s.fin)p.en=min(p.en,70);b.hp=min(b.max,max(b.hp,b.max*this.floor(b)));if(s.fin&&!this.fx&&b.hp>b.max*.30)b.hp-=b.max*.5*dt;
+    let k;if(s.sk){if(this.st===1){this.st=2;this.sd=p.cd[s.sk];p.cd[s.sk]=0;for(const n of['q','e','r'])if(n!==s.sk)p.cd[n]=max(p.cd[n],1)}for(const n of['q','e','r'])if(n!==s.sk)p.cd[n]=max(p.cd[n],.6);if(p.cd[s.sk]>0&&!this.cs){this.cs=1;this.w=1.5}k=this.cs?1:0}else k=s.ok(this,dt);
+    this.k=max(this.k,clamp(k));$('#tuB').style.width=this.k*100+'%';if(this.k>=1&&!s.fin){if(!this.dn){this.dn=1;Snd.p('ready',.8);$('#tut').classList.add('ok');this.w=max(this.w||0,.75)}this.w-=dt;if(this.w<=0){this.dn=this.cs=0;$('#tut').classList.remove('ok');this.un();this.i++;this.st=0}}
+    if(s.fin&&p.dealt>0&&!G.cine&&p.en<5&&!this.used){this.used=1;this.ft=0}if(this.used&&G.phase==='fight'){this.ft+=dt;if(this.ft>5.2){b.hp=0;ko(p,b)}}},
+  // giữ Space hơn một giây để bỏ qua
+  hold(){const n=performance.now(),dt=min(.3,(n-(this.ht||n))/1000);this.ht=n;const d=IN.k.Space||this.th?1:0;this.sp=clamp(this.sp+(d?dt/1.15:-dt/.35));const e=$('#tuS');e.style.setProperty('--k',this.sp);e.classList.toggle('on',this.sp>.16);if(this.sp>=1)this.end()},
+  end(){if(!this.on)return;this.on=0;this.un();this.mark();for(const q of['#tut','#tuS','#tuI'])$(q).hidden=true;for(const e of $$('#hud .tk'))e.classList.remove('tk');G.tp=0;if(G.mode)leave();$('#hud').hidden=true;const r=this.res;this.res=null;this.sp=this.i=this.st=this.used=0;if(r)r()},
+  win(){announce('Chiến thắng','Bạn đã sẵn sàng bước vào đấu trường',2.4);Snd.p('coin',.6);setTimeout(()=>this.end(),2500)},
+  bind(){$('#tuG').addEventListener('click',()=>this.begin());const s=$('#tuS'),on=v=>e=>{e.preventDefault();this.th=v};s.addEventListener('pointerdown',on(1));for(const n of['pointerup','pointerleave','pointercancel'])s.addEventListener(n,on(0));
+    addEventListener('keydown',e=>{if(!this.on||e.code!=='Space')return;IN.k.Space=1;if(G.tp||!G.mode||G.phase==='intro')e.preventDefault()},true);addEventListener('keyup',e=>{if(e.code==='Space')IN.k.Space=0},true)}};

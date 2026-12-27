@@ -1,0 +1,12 @@
+cat > /home/claude/forge/rt.js <<'J'
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const uT={value:0};const heroGL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+J
+cat /home/claude/forge/hero.js >> /home/claude/forge/rt.js
+cat >> /home/claude/forge/rt.js <<'J'
+const R=new THREE.WebGLRenderer({canvas:document.querySelector('#gl'),antialias:true,preserveDrawingBuffer:true});R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+function studio(c1='#a070ff',c2='#ff5a70'){const s=new THREE.Scene();s.background=new THREE.Color('#0b0a12');const B=(x,y,z,w,h,c,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:2}));m.position.set(x,y,z);m.lookAt(0,1,0);s.add(m)};B(4,6,6,3.2,3.2,'#fff2e6',16);B(-6,3,5,1.2,5,'#cfd8ff',5);B(-6,5,-5,3,3,c1,14);B(6,4,-5,3,3,c2,11);B(0,9,0,5,5,'#ffffff',2.5);B(0,-3,2,8,8,'#5a4030',.8);B(6.5,2,2,.8,5,'#ffe0c0',5);const p=new THREE.PMREMGenerator(R);const t=p.fromScene(s,.015,.1,60).texture;p.dispose();return t}
+window.RT={THREE,R,loadHero,rigHero,studio,heroU,uT,async shot(id,o){const S=new THREE.Scene();S.background=new THREE.Color('#2a2733').convertSRGBToLinear();S.environment=studio(o.c1,o.c2);S.environmentIntensity=o.env??.8;const L=(c,i,x,y,z,sh)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);S.add(l);if(sh){l.castShadow=true;l.shadow.mapSize.set(2048,2048);const k=l.shadow.camera;k.left=k.bottom=-1.6;k.right=k.top=1.6;k.near=.5;k.far=9;l.target.position.set(0,1,0);S.add(l.target);l.shadow.bias=-.0004;l.shadow.normalBias=.012;l.shadow.radius=3}return l};L('#fff0e2',2.6,1.7,2.9,2.8,1);L(o.c1||'#a070ff',3.4,-2.2,2.4,-2.);L(o.c2||'#ff5a70',2.8,2.2,1.6,-2.2);heroU.rimC.value.set(o.c1||'#a070ff').lerp(new THREE.Color('#fff'),.35);
+ const H=await loadHero(id),J=rigHero(H);S.add(J.root);if(o.bind){for(const s of['L','R'])for(const n of['sh','el'])0;}
+ const pose=o.pose||{};for(const k in pose)J[k].rotation.set(...pose[k]);uT.value=1;const W=o.W||700,Hh=o.H||930;R.setSize(W,Hh,false);const c=new THREE.PerspectiveCamera(o.fov||24,W/Hh,.1,50);c.position.set(...o.cam);c.lookAt(...o.at);S.updateMatrixWorld(true);R.render(S,c);return R.domElement.toDataURL('image/png')}};document.title='ready';
+J

@@ -1,0 +1,4 @@
+import {open} from '/tmp/t/run3.mjs';import fs from 'fs';const lib=fs.readFileSync('/home/claude/cards/lib.js','utf8');const {b,p,errs}=await open(640,360,{ev:1});await p.evaluate(l=>EV(l),lib);
+const W=240,H=320,maps=(process.argv[2]||'0,1,2,3,4,5,6,7').split(',').map(Number);
+for(const m of maps){await p.evaluate(i=>EV(`CC.map(${i})`),m).catch(e=>errs.push(String(e).slice(0,600)));const R=[];for(let k=0;k<10;k++){const a=k/10*Math.PI*2,r=k%2?14:9,pos=[Math.sin(a)*r,1.5,Math.cos(a)*r],at=[pos[0]-Math.sin(a)*10,3.2,pos[2]-Math.cos(a)*10];const d=await p.evaluate(o=>EV(`(()=>{const o=${JSON.stringify(o)};o.pos[1]=W.h(o.pos[0],o.pos[2])+1.15;o.at[1]=o.pos[1]+1.9;return CC.bg(${o.W},${o.H},o,0)})()`),{pos,at,fov:50,W,H});R.push(d)}fs.writeFileSync(`/home/claude/cards/raw/bg${m}.json`,JSON.stringify(R));console.log(m,'ok')}
+console.log(errs.filter(e=>!/KHR/.test(e)).slice(0,3).join('\n').slice(0,900));await b.close();

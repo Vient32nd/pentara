@@ -1,0 +1,1 @@
+import globals from 'globals';export default [{files:['bundle.mjs'],languageOptions:{ecmaVersion:2024,sourceType:'module',globals:{...globals.browser,bootFail:'readonly'}},rules:{'no-undef':'error','no-unused-vars':['warn',{args:'none',caughtErrors:'none'}],'no-redeclare':'error','no-dupe-keys':'error'}}];

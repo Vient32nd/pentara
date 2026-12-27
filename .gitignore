@@ -1,0 +1,14 @@
+node_modules
+pentara/
+web/cache/
+web/t/
+game3/index.html
+game3/dist/
+forge/out/
+cards/sp/
+cards/raw/*/
+__pycache__
+.env*
+.vercel
+*.local
+auth.json
