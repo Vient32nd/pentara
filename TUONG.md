@@ -161,3 +161,6 @@ Tướng chỉ lấy bằng cách đổi: thêm vào `GXR` (tướng cần có) 
 - Hậu kỳ do tuyệt kỹ điều khiển: `PXF.sv=[x,y,hút,xoắn]`, `PXF.rb` (đơn sắc đỏ đen), `PXF.gp=[khe,góc,x,y]` (xé màn hình). Đặt lại mỗi khung, ngừng đặt thì tự tắt.
 - Góc máy riêng: gán `G.cam=(p,b,dt)=>{...;return 1}`; `G.roll` lật nghiêng góc nhìn thứ nhất.
 - Bộ chiêu mới viết tiếp vào `game3/src/59r_new.js` (dùng chung khối với `59q_new.js`). Cung điện và boss ở `73c_palace.js`; luật lượt đấu và quà ở `lib/boss.js` của nhánh main.
+
+## Tuyệt dáng (TUYỆT DÁNG) cho EX/SX/GX
+`game3/src/79e_signature.js`: bảng `SIGX` theo id: `p` dáng lấy đà, `f` dáng chốt, `mv` (lift/step), `x(u)` hiệu ứng. Thử bằng `node t/sg.mjs id1,id2 1.6,2.6`.
