@@ -3,7 +3,7 @@ from kit import *
 POSE=None
 IDLE=dict(hips=(0,.12,0),spine=(0,-.12,0),shR=(.1,0,-.27),elR=(-.5,0,0),shL=(.1,0,.27),elL=(-.42,0,0),thR=(-.05,0,-.09),thL=(-.05,0,.09),knR=(.12,0,0),knL=(.12,0,0),foR=(-.07,0,0),foL=(-.07,0,0))
 def go(name,views,spp=24,W=600,H=800,tag=''):
-    t=time.time();m=importlib.import_module(name);b=Body(m.SEX,**getattr(m,'BODY',{}));reset();setup(W,H,spp,getattr(m,'BG',(.035,.03,.05)));D='/home/claude/forge/out/'+name;P,M,ND=m.build(b,D);P=[p for p in P if not(isinstance(p.w,str) and p.w[0]=='@' and (ND or {}).get(p.w[1:],{}).get('hide'))];tb=time.time()-t;G=merge(b,P,ND);nt=sum(len(d['t']) for d in G.values());place(nodeplace(b,G,ND,POSE if POSE else None),M);print(name,'tris',nt,'build',round(tb,1),{k:len(d['t']) for k,d in G.items()})
+    t=time.time();import common;common.HID[0]=name;m=importlib.import_module(name);b=Body(m.SEX,**getattr(m,'BODY',{}));reset();setup(W,H,spp,getattr(m,'BG',(.035,.03,.05)));D='/home/claude/forge/out/'+name;P,M,ND=m.build(b,D);common.hatfit(b,P);P=[p for p in P if not(isinstance(p.w,str) and p.w[0]=='@' and (ND or {}).get(p.w[1:],{}).get('hide'))];tb=time.time()-t;G=merge(b,P,ND);nt=sum(len(d['t']) for d in G.values());place(nodeplace(b,G,ND,POSE if POSE else None),M);print(name,'tris',nt,'build',round(tb,1),{k:len(d['t']) for k,d in G.items()})
     y=1.;hy=b.j['head'][1]+.07;L=getattr(m,'LIGHT',('#fff2e6','#a070ff','#ff5a70'))
     area([1.7,2.9,2.8],[0,1.1,0],120,1.2,L[0]);area([-2.2,2.4,-2.0],[0,1.2,0],480,1.2,L[1]);area([2.2,1.6,-2.2],[0,1.1,0],380,1.1,L[2]);area([-2.4,1.2,2.4],[0,1,0],26,2.4,'#a8b0ff');area([0,.1,2.2],[0,.8,0],12,2,'#ffd0a0')
     out=[]

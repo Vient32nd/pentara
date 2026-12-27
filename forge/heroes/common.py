@@ -1,4 +1,5 @@
 from kit2 import *
+import sys,re
 def mats(M,b,D,skin,main='#3a1266',gold='#f0b450',suit='#1c1128',cloth='#3a1068',lining='#b0102e',cape=None,gem='#ff1034',glow=None,boot='#160e20',glove='#171020',leather='#24142e',steel='#c8d0dc',edge='#eef4ff',gemk=1.6,goldr=.24,mainr=.27,coat=.6,mainm=.92,**x):
     glow=glow or gem;M.update(metal=pmat('metal',main,mainm,mainr,noise=.08,bscale=35,coat=coat),gold=pmat('gold',gold,1,goldr,noise=.07,bscale=50),trimc=pmat('trimc',gold,.45,.50,bump=.45,bscale=620),dark=pmat('dark','#100b18',.3,.5),suit=pmat('suit',suit,0,.48,spec=.5,bump=.35,bscale=420),glove=pmat('glove',glove,0,.42,bump=.3,bscale=420),boot=pmat('boot',boot,0,.36,spec=.6,bump=.2,bscale=350),gem=pmat('gem',gem,0,.05,emit=gemk,ec=gem,coat=1),glow=pmat('glow',glow,0,.3,emit=3.,ec=glow),cape=pmat('cape',cape or cloth,0,.6,sheen=.12),lining=pmat('lining',lining,0,.45,sheen=.3),cloth=pmat('cloth',cloth,0,.55,sheen=.12),leather=pmat('leather',leather,0,.42,bump=.3,bscale=300),steel=pmat('steel',steel,1,.18,noise=.05),edge=pmat('edge',edge,1,.10),bodyskin=pmat('bodyskin','#ffffff',0,.45,tex=skin_tex(b,D+'/body.png',skin),vcol=False))
     for k,v in x.items():M[k]=pmat(k,**v)
@@ -13,21 +14,96 @@ def under(b,glove=True,neck=.012,extra=None,cuts=()):
 def nothigh(p,b,top=.05,bot=.05):
     """bỏ phần đùi nằm khuất trong áo dài để vải không bị đùi đâm xuyên"""
     J=b.j;c=p.v[p.t].mean(1);k=~((c[:,1]<J['thL'][1]-top)&(c[:,1]>J['knL'][1]-bot)&(abs(c[:,0])<.29));p.t=p.t[k];p.m=np.asarray(p.m)[k];return p
-def flows(h,line,rings,back,grav=.42,L=.5,w=.018,off=.008,boff=.045,stick=1.1,sl=.42,stiff=.5,wave=.007,wf=1.1,d0=lambda az,r:A(math.sin(az*D2)*.35,.75-.3*r,-.8),sub=2,mat='hair',step=.022,prof=None,tone=None,laym=.0055,azs=None,push=True):
-    """tóc chảy theo hàng từ đường chân tóc"""
-    H=[];r=h.rg
-    for ring,(nn,Lk,wk,azm) in enumerate(rings):
-        for i in range(nn):
-            az=(i-(nn-1)/2)/max(1,(nn-1)/2)*azm;yl=line(abs(az));best=None
-            for el in np.arange(-36,88,2):
-                p,d=h.scalp(az,el)
-                if p[1]-h.H[1]>yl+ring*step+.003:best=(p,d);break
-            if best is None:continue
-            p,d=best;C=h.flow(p-d*.003,nrm(d0(az,ring)),L*Lk*r.uniform(.86,1.12),n=26,grav=grav,style=back,off=off+laym*(len(rings)-1-ring),boff=boff,stiff=stiff,wave=wave,wf=wf,ph=r.uniform(0,6),stick=stick,sl=sl)
-            if push:C=h.push(C,.012)
-            H+=h.clump(C,w*wk*r.uniform(.95,1.2),sub,mat=mat,prof=prof,tone=tone,root=.16 if ring==0 else .5)
+HID=['']
+HATS={'gideon','alistair','nell','isolde','cornelius','maren','bram','vesper'}
+SLICK={'kairon':0,'silas':0,'balgor':0,'bodhi':0,'drake':0}   # vuốt ngược ra sau
+SPIKY=set();LIFTY={'phaedra','hugo','blaise','varek','orion','tobias','rowan','bastian'}      # ngọn tóc hất mạnh hơn
+def _sl(a,b,t):
+    w=math.acos(float(np.clip(a@b,-1,1)));return a if w<1e-4 else (math.sin((1-t)*w)*a+math.sin(t*w)*b)/math.sin(w)
+def hatfit(b,P):
+    """mũ nới rộng vừa mái tóc mới, tóc trên vành mũ ép sát đầu"""
+    if HID[0] not in HATS:return
+    H=b.j['head']
+    for q in P:
+        ms=set(np.unique(q.m.astype(str)));hr=any('hair' in m for m in ms)
+        if hr:
+            y=q.v[:,1]-H[1];o=q.v-(H+A(0,.095,.015));L=np.linalg.norm(o,axis=1,keepdims=True);k=smooth(.115,.140,y)[:,None];q.v=q.v-o/np.maximum(L,1e-5)*np.maximum(0,L-(.098 if HID[0]=='nell' else .118))*k
+        elif isinstance(q.w,str) and q.w=='head' and not str(q.name).startswith('face') and not any(m.startswith('f_') for m in ms) and q.v[:,1].mean()>H[1]+.10:
+            v=q.v.copy();c=A(H[0],0,H[2]-.0);v[:,0]=(v[:,0]-c[0])*1.24+c[0];v[:,2]=(v[:,2]-c[2]-.0)*1.20+c[2];q.v=v
+def obst_(h,Pp):
+    Q_=[q for q in Pp if getattr(q,'name',None) and re.match('collar|cape|mantle|paul|cup|pec|backplate|gorget|jacket|neckguard|ruff|drape|shoulder',str(q.name)) and not (isinstance(q.w,str) and q.w[:1]=='@')]
+    if Q_:h.obstacle(Q_)
+    K_=[q for q in Q_ if re.match('collar',str(q.name)) and q.v[:,1].max()>h.H[1]-.03]
+    if K_:h.colr=bvh(np.vstack([q.v for q in K_]),np.vstack([q.t+o for q,o in zip(K_,np.cumsum([0]+[len(q.v) for q in K_[:-1]]))]))
+def tuck(h,C):
+    """tóc rơi vào trong cổ áo cao thì giấu ngọn trong cổ áo, không chọc thủng vải"""
+    if not hasattr(h,'colr'):return C
+    for i,p in enumerate(C):
+        if p[1]>h.H[1]+.12 or i<4:continue
+        c=A(0,p[1],0);d=p-c;d[1]=0;L=np.linalg.norm(d);q=h.colr.ray_cast(Vector(c),Vector(d/max(L,1e-5)),.6)
+        if q[0] is not None and q[3]>L-.045:
+            C=C[:min(len(C),i+2)].copy();o=C[i:]-c;o[:,1]=0;l=np.linalg.norm(o,axis=1,keepdims=True);m=max(.03,q[3]-.055);C[i:]-=o/np.maximum(l,1e-5)*np.maximum(0,l-m);return C if len(C)>=6 else C
+    return C
+def hair_rows(h,rows,back,wave=.02,wf=1.5,mat='hair',sub=1,push=True,tone=None):
+    """mỗi hàng: n,az,e0,e1,w,out,L,g,lift,tw"""
+    r=h.rg;H=[];wr=lambda a:(a+180)%360-180
+    for q in rows:
+        a0,a1=q['az'];n=q['n']
+        for i in range(n):
+            az=lerp(a0,a1,(i+.5)/n)+r.uniform(-.25,.25)*(a1-a0)/n;tw=q.get('tw',0);tw=tw(az) if callable(tw) else tw;out=q.get('out',.02);e0=q['e0']+r.uniform(-3,3);e1=q['e1']+r.uniform(-7,7);C=[]
+            for t in np.linspace(0,1,8):p,d=h.scalp(wr(az+tw*t**1.3),lerp(e0,e1,t));C.append(p+d*(.004+out*math.sin(min(1,.12+t*.95)*math.pi*.62)))
+            C=np.array(C);T=nrm(C[-1]-C[-3]);nn=nrm(C[-1]-h.c);L=q.get('L',.05)*r.uniform(.78,1.22);lf=q.get('lift',.3)*r.uniform(.6,1.3);g=q.get('g',.3)
+            if L>.17:
+                F=h.flow(C[-1],nrm(T+nn*lf),L,n=max(14,int(L*24)),grav=g,style=back,off=.010+out*.4,boff=.034,stiff=.6,wave=max(wave,.010)*r.uniform(.7,1.3),wf=wf,ph=r.uniform(0,6));C=np.vstack([C[:-1],F]);n0=len(C);C=tuck(h,C)
+                if push and len(C)==n0:C=h.push(C,.014)
+            else:k=np.linspace(0,1,6)[1:,None];C=np.vstack([C,C[-1]+T*L*k+nn*lf*L*k**1.6-A(0,1,0)*g*L*k**2])
+            H+=h.clump(cr(C,24 if L<=.17 else 38),q['w']*r.uniform(.85,1.2),sub,mat=mat,spread=.8,root=.55,tip=1.35,sway=L>.045,**({'tone':tone} if tone is not None else {}))
     return H
-LINE=dict(short=lambda a:np.interp(a,[0,25,45,62,74,84,104,116,150,180],[.118,.120,.112,.090,.082,.105,.105,.03,-.02,-.035]),peak=lambda a:np.interp(a,[0,12,28,45,62,74,84,104,116,150,180],[.112,.126,.130,.122,.096,.085,.112,.112,.03,-.02,-.035]),fem=lambda a:np.interp(a,[0,25,45,62,74,84,104,116,150,180],[.128,.128,.118,.092,.080,.105,.105,.03,-.02,-.03]))
+def slick(h,line,L,g,back,wave,mat,sub,w=.0180):
+    r=h.rg;H=[];un=lambda a,e:A(math.sin(a*D2)*math.cos(e*D2),math.sin(e*D2),math.cos(a*D2)*math.cos(e*D2))
+    def hl(az):
+        for el in np.arange(-36,88,2):
+            p,_=h.scalp(az,el)
+            if p[1]-h.H[1]>line(abs(az))+.002:return el
+        return 60
+    for t0,n,out,am in((.42,17,.018,112),(.20,19,.028,106),(.0,25,.036,102)):
+        for i in range(n):
+            a=lerp(-am,am,(i+.5)/n)+r.uniform(-2,2);sg=1 if a>=0 else -1;e_=hl(a);d0=un(a,max(e_,34) if abs(a)>66 else e_);d1=un(sg*lerp(179,150,min(1,abs(a)/am)),lerp(4,2,abs(a)/am));C=[]
+            for t in np.linspace(t0,1,11):
+                d=_sl(d0,d1,t);az=math.atan2(d[0],d[2])/D2;el=math.asin(np.clip(d[1],-1,1))/D2;p,dd=h.scalp(az,el);k=(t-t0)/(1-t0);C.append(p+dd*(.003+out*math.sin(min(1,.05+k*1.25)*math.pi*.60)))
+            C=np.array(C);T=nrm(C[-1]-C[-3]);l=L*r.uniform(.8,1.15)*(1-.25*t0)
+            if l>.12:
+                F=tuck(h,np.vstack([C[:-1],h.flow(C[-1],nrm(T+A(0,0,-.25)),l,n=max(12,int(l*24)),grav=max(g,.35),style=back,off=.014,boff=.034,stiff=.6,wave=max(wave,.008),wf=1.4,ph=r.uniform(0,6))]));C=cr(h.push(F,.014) if not hasattr(h,'colr') else F,40)
+            else:k=np.linspace(0,1,5)[1:,None];C=cr(np.vstack([C,C[-1]+T*l*k-A(0,1,0)*.3*l*k**2]),26)
+            H+=h.clump(C,w*r.uniform(.85,1.2),sub,mat=mat,spread=.8,root=.10,tip=1.4,sway=l>.045)
+    # gáy và tóc mai trước tai
+    H+=hair_rows(h,[dict(n=15,az=(104,256),e0=34,e1=-20,w=.0175,out=.014,L=.06 if L<.3 else L*.8,g=max(.4,g),lift=.08)],back,wave,1.4,mat,1)
+    H+=hair_rows(h,[dict(n=4,az=(k*62,k*82),e0=42,e1=12,w=.0125,out=.006,L=.030,g=.4,lift=.02) for k in(1,-1)],back,mat=mat,sub=1)
+    return H
+def flows(h,line,rings,back,grav=.42,L=.5,w=.018,off=.008,boff=.045,stick=1.1,sl=.42,stiff=.5,wave=.007,wf=1.1,d0=lambda az,r:A(math.sin(az*D2)*.35,.75-.3*r,-.8),sub=2,mat='hair',step=.022,prof=None,tone=None,laym=.0055,azs=None,push=True):
+    """mái tóc cắt lớp: mọi lọn mọc từ xoáy đỉnh đầu, nằm sát sọ rồi buông; phủ kín thái dương và quanh tai"""
+    i=HID[0];M=h.b.sex=='M';fr=sys._getframe(1);Pp=None
+    while fr is not None and Pp is None:Pp=fr.f_locals.get('P');Pp=Pp if isinstance(Pp,list) else None;fr=fr.f_back
+    if Pp:
+        obst_(h,Pp)
+    rg_=np.random.default_rng(sum(map(ord,i))*7+3);w=max(.0165,min(w,.0195))
+    if i in SLICK:return slick(h,line,L*(.95 if L>.25 else .6),grav,back,wave,mat,1)
+    top=[dict(n=9,az=(-52,52),e0=89,e1=60,w=w,out=.006 if i in HATS else .020,L=.0,g=0,lift=0)]
+    if i in SPIKY:
+        q=lambda n,a,e0,e1,l,lf,o:dict(n=n,az=a,e0=e0,e1=e1,w=w*1.02,out=o,L=l,g=-.05,lift=lf)
+        k=min(1.25,max(.8,L/.26));R=[dict(n=17,az=(68,292),e0=36,e1=-20,w=w,out=.012,L=.07,g=.5,lift=.12),q(16,(60,300),58,10,.085*k,.75,.020),q(14,(48,312),74,34,.105*k,1.2,.026),q(11,(24,336),86,58,.115*k,1.9,.026),q(7,(-40,40),86,66,.095*k,2.0,.022)]
+        if L>.4:R.insert(0,dict(n=15,az=(98,262),e0=40,e1=-14,w=w,out=.014,L=L,g=max(.3,grav),lift=.1))
+        return hair_rows(h,R,back,wave,wf,mat,1,push,tone)
+    sw=float(rg_.choice([-26,-14,12,24])) if M else float(rg_.choice([-8,0,8]));lf=(1.05 if i in LIFTY else float(rg_.uniform(.30,.70))) if M else .10;vol=.28 if i in HATS else float(rg_.uniform(.85,1.2))
+    if M:
+        R=[dict(n=17,az=(70,290),e0=36,e1=-20,w=w,out=.012*vol,L=.060,g=.45,lift=.12,tw=sw*.3),dict(n=16,az=(62,298),e0=57,e1=6,w=w,out=.020*vol,L=.070,g=.25,lift=lf*.7,tw=sw*.6),dict(n=14,az=(54,306),e0=75,e1=28,w=w,out=.028*vol,L=.072,g=.10,lift=lf,tw=sw),dict(n=11,az=(42,318),e0=88,e1=50,w=w,out=.034*vol,L=.066,g=.05,lift=lf*1.15,tw=sw*1.2)]
+        if L>.24:  # dài: chỉ buông ở gáy, hai bên vẫn gọn
+            R.insert(0,dict(n=15,az=(100,260),e0=44,e1=-10,w=w*1.05,out=.018,L=L*.92,g=max(.34,grav),lift=.10));R.insert(1,dict(n=13,az=(92,268),e0=62,e1=4,w=w*1.05,out=.024,L=L*.72,g=max(.34,grav),lift=.14))
+    else:
+        g=max(.42,grav);R=[dict(n=19,az=(68,292),e0=40,e1=-14,w=w*1.05,out=.018*vol,L=max(.12,L*.92),g=g,lift=lf),dict(n=17,az=(60,300),e0=62,e1=0,w=w*1.08,out=.026*vol,L=max(.12,L*.72),g=g,lift=lf+.05),dict(n=15,az=(52,308),e0=88,e1=12,w=w*1.10,out=.032*vol,L=max(.10,L*.48),g=g,lift=lf+.05)]
+    tm=[dict(n=4,az=(k*50,k*74),e0=80,e1=(8 if M else 0),w=w*.92,out=.022*vol,L=(.055 if M else max(.10,L*.45)),g=.45 if M else max(.42,grav),lift=.10) for k in(1,-1)]
+    return hair_rows(h,R[:-1]+tm+R[-1:]+top,back,wave,wf,mat,1,push,tone)
+LINE=dict(short=lambda a:np.interp(a,[0,25,45,62,74,84,104,116,150,180],[.118,.120,.110,.080,.062,.092,.105,.03,-.02,-.035]),peak=lambda a:np.interp(a,[0,12,28,45,62,74,84,104,116,150,180],[.112,.126,.130,.120,.086,.064,.098,.112,.03,-.02,-.035]),fem=lambda a:np.interp(a,[0,25,45,62,74,84,104,116,150,180],[.128,.128,.116,.082,.060,.092,.105,.03,-.02,-.03]))
 WPN=dict(parent='haR',local=1,pos=[0,-.092,.0],rot=[math.pi/2+.12,0,0])
 def wnode(side='R',staff=False,**k):
     d=dict(WPN);d['parent']='ha'+side;d['pos']=[(-.012 if side=='L' else .012),-.088,.004];d['staff']=staff;d.update(k);return d
@@ -91,10 +167,12 @@ def hoodhair(h,H,L=.42,mat='hair',ws=(.013,.015,.012),x0=(.030,.050,.066),x1=(.0
     return out
 
 def bangs(h,f,L,mat='hair',sub=2,off=.012,spread=.6):
-    """tóc mái: mỗi lọn (az gốc, x giữa trán, x ngọn, y ngọn, bản rộng)"""
-    at=facefn(f);out=[];H=f.H
-    for az,xm,xe,ye,w in L:
-        p,d=h.scalp(az,64);q,_=h.scalp(az*1.02,50);pts=[p-d*.004,q+d*.012+A(0,.004,.004),at(np.array([xm]),np.array([.118]),off+.007)[0],at(np.array([(xm+xe*1.4)/2.4]),np.array([lerp(.118,ye,.55)]),off+.006)[0],at(np.array([xe]),np.array([ye]),off*.8)[0]];out+=h.clump(cr(pts,20),w,sub,mat=mat,spread=spread,sway=False)
+    """tóc mái mọc từ đỉnh đầu đổ xuống trán: (góc gốc, x giữa trán, x ngọn, y ngọn, bản rộng)"""
+    at=facefn(f);out=[];r=h.rg;hk=.35 if HID[0] in HATS else 1.
+    for az,xm,xe,ye,w in sorted(L,key=lambda q:-abs(q[0])):
+        P=[h.scalp(az*.55,87)[0]+A(0,.006,0)]
+        for k,e,q in((.75,76,.013),(.92,64,.018),(1.,53,.019)):p,d=h.scalp(az*k,e);P.append(p+d*q*hk)
+        P+=[at(np.array([xm]),np.array([.114]),off+.010)[0],at(np.array([(xm+xe*1.5)/2.5]),np.array([lerp(.114,ye,.55)]),off+.006)[0],at(np.array([xe]),np.array([ye]),off*.85)[0]];out+=h.clump(cr(P,28),w*1.16,2,mat=mat,spread=.75,sway=False,root=.5,tip=1.5)
     return out
 def curtain(s=1,w=.0135,y=.02):
     """mái ngố rẽ ngôi giữa"""

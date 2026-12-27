@@ -168,3 +168,6 @@ Tướng chỉ lấy bằng cách đổi: thêm vào `GXR` (tướng cần có) 
 ## Tóc và thẻ (chuẩn mới, 27/12)
 - Tóc: dùng `cut(...)` trong `forge/heroes/cut.py`, đừng dùng `hM/hF` cho tóc mới vì chân tóc bị cục như tóc xoắn. Mẫu: Valen, Kestra (`q19.py`), Evander (`q16.py`), Leoric (`q15.py`), Evangeline (`q11.py`).
 - Thẻ bậc Tối thượng: trong `cards/cfg.mjs` dùng `sx:1, ik:{hips,chest,hR,hL,dR,dL,head,hs…}` để đặt dáng riêng; cỡ đầu `S` khoảng .095 đến .103; nền riêng ở `cards/bgx.py`.
+
+## Tóc (28/12)
+`flows` trong `forge/heroes/common.py` giờ tự dựng tóc cắt lớp cho cả `hM/hF`, phủ kín thái dương. Tướng vuốt ngược ghi ở `SLICK`, đội mũ ở `HATS`, tóc hất mạnh ở `LIFTY`. Cổ áo cao thì tóc tự giấu vào trong (`tuck`). Mép lọn tóc tưa sợi nằm ở nhánh `HV2` của `30_hero.js`.

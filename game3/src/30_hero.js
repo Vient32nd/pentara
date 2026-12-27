@@ -26,7 +26,14 @@ function heroPatch(m,o,U){m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uSw:U.
   f=f.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*='+(o.k==='skin'?'mix(1.,min(1.,vTo),.75)':o.k==='hair'?'mix(1.,vTo,.46)':'vTo')+';');
   if(o.k==='hair')f=f.replace('#include <color_fragment>','#include <color_fragment>').replace('#include <map_fragment>',`#include <map_fragment>
   float hU=vMapUv.x,hV=vMapUv.y,hF=clamp(1.7-fwidth(hU*330.)*.9,0.,1.),hS=hno(vec3(hU*330.,hV*4.,1.3)),hC=hno(vec3(hU*58.,hV*1.8,7.1));float hK=mix(.5,hS*.62+hC*.38,hF);
+  #ifdef HV2
+  float hL=step(vMapUv.x,.4999),hX=fract(vMapUv.x*8.)*2.-1.,hE=abs(hX);
+  hF=clamp(1.7-fwidth(hU*430.)*.9,0.,1.);hS=hno(vec3(hU*430.,hV*5.,1.3));float hW=hno(vec3(hU*96.,hV*2.6,4.7));hC=hno(vec3(hU*150.,hV*1.6,7.1));hK=mix(.5,hS*.6+hW*.4,hF);
+  {float g=smoothstep(.10,.95,hV),ed=smoothstep(mix(.80,.12,g),1.04,hE)*mix(.55,1.05,g),tp=smoothstep(.55,1.,hV);float cut=max(ed,tp*tp*.86);
+   if(hL>.5&&mix(.5,hS*.45+hW*.55,hF)<cut*.92)discard;}
+  #else
   {float tp=smoothstep(.70,1.,hV);if(hF>.05&&(hK<tp*tp*.66*hF||hC<.20*smoothstep(.45,.8,hV)*hF))discard;}
+  #endif
   diffuseColor.rgb*=(.83+.34*mix(.5,hK,.9))*mix(.70,1.04,smoothstep(.02,.42,hV));`);
   if(o.noise)f=f.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\n{float q=hno(vBp*${(o.ns||38).toFixed(1)})*.6+hno(vBp*${((o.ns||38)*3.1).toFixed(1)})*.4;roughnessFactor=clamp(roughnessFactor+(q-.5)*${(o.noise*2.4).toFixed(3)},.04,1.);}`);
   if(o.bump)f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n{vec3 q=vBp*${(o.bs||420).toFixed(1)};float e=.35;float n0=hno(q);vec3 gr=vec3(hno(q+vec3(e,0,0))-n0,hno(q+vec3(0,e,0))-n0,hno(q+vec3(0,0,e))-n0);float fw=clamp(1.6-length(fwidth(q))*1.1,0.,1.);normal=normalize(normal-gr*${(o.bump*1.1).toFixed(3)}*fw);}`);
@@ -68,7 +75,7 @@ function heroMat0(name,d,T,U){const L=c=>new THREE.Color(c),map=d.tex?T[d.tex]:n
   if(hair){m.normalMap=T.hair_n;m.normalScale=new THREE.Vector2(.42,.42);m.side=THREE.DoubleSide}if(d.emit&&name!=='f_iris'){m.emissive=L(d.ec||d.c);m.emissiveIntensity=d.emit*.75}
   if(clo||/cape|cloth|lining|lace|wing|leaf|silk/.test(name))m.side=THREE.DoubleSide;m.envMapIntensity=(sk?.75:hair?.55:1)*heroU.envK;m.name=name;m.userData.keep=1;m.userData.ei=m.emissiveIntensity;
   if(clo||sui)return heroPatch(m,clo?{k:'cloth',ws:2.7,wk:slk?.24:.34,wv:slk?.08:.24,wc:.20,sp:slk?.62:.22,fz:slk?.40:.58,tr:name==='wing'?.5:.2,rim:.5}:{k:'cloth',ws:5.2,wk:.30,wv:/suit|glove/.test(name)?.2:.05,sp:.55,fz:.22,tr:0,wc:.22,rim:.55},U);
-  return heroPatch(m,{k:sk?'skin':hair?'hair':'',noise:d.noise,bump:d.bump,bs:d.bs,rim:sk?.75:hair?.30:d.metal>.5?.9:.8},U)}
+  if(hair&&d.hv)m.defines={...(m.defines||{}),HV2:1};return heroPatch(m,{k:sk?'skin':hair?'hair':'',noise:d.noise,bump:d.bump,bs:d.bs,rim:sk?.75:hair?.30:d.metal>.5?.9:.8},U)}
 heroU.envK=.85;
 // nạp tướng theo yêu cầu, mỗi tướng chỉ nạp một lần
 // mô hình phải nạp kèm theo tướng: rồng, người song hành

@@ -11,18 +11,20 @@ class Hair:
         for p in parts:
             V.append(p.v);T_.append(p.t+o);o+=len(p.v)
         s.otr=bvh(np.vstack(V),np.vstack(T_))
-    def push(s,C,off=.012,cen=None,it=2):
+    def push(s,C,off=.012,cen=None,it=5):
         """đẩy đường cong ra ngoài giáp (bắn tia từ trục thân ra)"""
         if not hasattr(s,'otr'):return C
-        C=np.asarray(C,float).copy()
+        C=np.asarray(C,float).copy();n=len(C);R=np.zeros(n);U=np.zeros((n,3));L_=np.zeros(n)
         for i,p in enumerate(C):
-            if p[1]>s.H[1]+.01:continue
-            c=A(0,p[1],0);d=p-c;d[1]=0;L=np.linalg.norm(d)
-            if L<1e-4:continue
-            d/=L;r=.6;q=c+d*r;h=s.otr.ray_cast(Vector(q),Vector(-d),r)
-            if h[0] is not None:
-                R=r-h[3]+off
-                if L<R:C[i]=c+d*(L+(R-L)*smooth(s.H[1]+.01,s.H[1]-.10,p[1]))
+            c=A(0,p[1],0);d=p-c;d[1]=0;L=np.linalg.norm(d);L_[i]=L;U[i]=d/max(L,1e-5)
+            if p[1]>s.H[1]+.12 or L<1e-4:continue
+            r=.6;h=s.otr.ray_cast(Vector(c+U[i]*r),Vector(-U[i]),r)
+            if h[0] is not None:R[i]=(r-h[3]+off)*smooth(s.H[1]+.12,s.H[1]+.07,p[1])
+        if (R>L_).any():
+            for i in range(n-2,-1,-1):  # xoè dần ra từ trên miệng cổ áo, không đâm xuyên
+                if C[i][1]<s.H[1]+.13:R[i]=max(R[i],R[i+1]-1.25*np.linalg.norm(C[i+1]-C[i]))
+            for i in range(n):
+                if R[i]>L_[i]:C[i]=C[i]+U[i]*(R[i]-L_[i])
         K=np.array([.25,.5,.25])
         for _ in range(it):C[1:-1]=C[:-2]*.25+C[1:-1]*.5+C[2:]*.25
         return C
@@ -54,14 +56,14 @@ class Hair:
         return C
     def normal(s,C):
         a=C-s.c;b=C-A(0,0,-.01);b[:,1]=0;k=smooth(s.H[1]+.02,s.H[1]-.08,C[:,1])[:,None];return nrm(nrm(a)*(1-k)+nrm(b)*k)
-    def lock(s,C,w,th=None,mat='hair',prof=None,ref=None,n=None,sway=True,tone=None,u0=None,tip=1.5,root=.5,flat=.24):
+    def lock(s,C,w,th=None,mat='hair',prof=None,ref=None,n=None,sway=True,tone=None,u0=None,tip=1.5,root=.5,flat=.17):
         """lọn tóc: mặt trước cong, mép mỏng, đầu nhọn"""
         C=np.asarray(C,float)
         if n:C=cr(C,n)
         if LOD_()<1 and len(C)>9:n_=max(9,int(len(C)*.62));q_=np.r_[0,1/(n_*2.6),np.linspace(0,1,n_)[1:]];ix=q_*(len(C)-1);i0=np.minimum(ix.astype(int),len(C)-2);fr=(ix-i0)[:,None];C=C[i0]*(1-fr)+C[i0+1]*fr
         N=s.normal(C) if ref is None else (ref(C) if callable(ref) else np.broadcast_to(ref,C.shape));t=np.linspace(0,1,len(C));p=prof(t) if prof else np.interp(t,[0,.12,.4],[root,.85,1.])*(1-np.clip((t-.38)/.62,0,1)**tip)**.9;p=np.maximum(p,.012);th=w*flat if th is None else th
-        lo=False;sec=np.array([[1,-.12],[.5,.66],[-.3,.93],[-1,-.12],[0,-.3]]) if lo else np.array([[1,-.12],[.62,.52],[.22,.90],[-.18,.96],[-.6,.58],[-1,-.12],[-.4,-.3],[.4,-.3]]);s.id+=1;q=sweep(C,np.stack([w*p,th*p**.8],1),sec,mat,ref=lambda c:N,caps=False);k=len(sec);du=.24;u=s.rg.uniform(0,1-du) if u0 is None else u0;x=np.array([1,.75,.35,0,.5,1]) if lo else np.array([1,.81,.61,.41,.2,0,.3,.7,1]);nn=len(C);q.uv=np.stack([np.tile(u+x*du,nn),np.repeat(1-t*.98-.01,k+1)],1)
-        tn=np.repeat(np.interp(t,[0,.18,.7,1],[.6,.95,1.05,1.1]),k+1)*np.tile([.55,1.0,1.06,.55,.4,.55] if lo else [.55,.92,1.06,1.06,.94,.55,.4,.4,.55],nn);q.tone=tn*(1 if tone is None else tone);L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]);q.sway=np.repeat(np.clip(L/.55,0,1.3)**1.5,k+1) if sway else np.zeros(len(q.v))
+        lo=False;sec=np.array([[1,-.12],[.5,.66],[-.3,.93],[-1,-.12],[0,-.3]]) if lo else np.array([[1,-.12],[.62,.52],[.22,.90],[-.18,.96],[-.6,.58],[-1,-.12],[-.4,-.3],[.4,-.3]]);s.id+=1;du=.12;u=int(s.rg.integers(0,4))*.125+.0025;q=sweep(C,np.stack([w*p,th*p**.8],1),sec,mat,ref=lambda c:N,caps=False);k=len(sec);q.lk=True;x=np.array([1,.75,.35,0,.5,1]) if lo else np.array([1,.81,.61,.41,.2,0,.3,.7,1]);nn=len(C);q.uv=np.stack([np.tile(u+x*du,nn),np.repeat(1-t*.98-.01,k+1)],1)
+        tn=np.repeat(np.interp(t,[0,.18,.7,1],[.6,.95,1.05,1.1]),k+1)*np.tile([.84,1.0,1.04,.84,.62,.84] if lo else [.84,.98,1.04,1.04,.98,.84,.62,.62,.84],nn);q.tone=tn*(1 if tone is None else tone);L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]);q.sway=np.repeat(np.clip(L/.42,0,1.45)**1.35,k+1) if sway else np.zeros(len(q.v))
         W=np.zeros((nn,len(JN)));kh=smooth(s.H[1]-.16,s.H[1]+.0,C[:,1]);W[:,JN.index('head')]=kh+(1-kh)*.25;W[:,JN.index('chest')]=(1-kh)*.75;q.w=np.repeat(W,k+1,0);return q
     def clump(s,C,w,sub=2,mat='hair',spread=.7,**k):
         """một lọn chính kèm vài lọn mảnh chồng lên"""

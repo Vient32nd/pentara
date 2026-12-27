@@ -11,7 +11,7 @@ def smooth(a,b,x):
     t=np.clip((np.asarray(x,float)-a)/(b-a),0,1);return t*t*(3-2*t)
 def lerp(a,b,t):return a+(b-a)*t
 class Part:
-    __slots__=('v','t','m','uv','w','sway','tone','name','mo')
+    __slots__=('lk','v','t','m','uv','w','sway','tone','name','mo')
     def __init__(s,v,t,m,uv=None,w=None,sway=None,tone=None,name=''):
         s.v=np.asarray(v,float);s.t=np.asarray(t,int).reshape(-1,3);n=len(s.v);s.m=np.array([m]*len(s.t),object) if isinstance(m,str) else np.asarray(m,object)
         s.uv=np.zeros((n,2)) if uv is None else np.asarray(uv,float);s.w=w;s.sway=np.zeros(n) if sway is None else np.asarray(sway,float)*np.ones(n);s.tone=np.ones(n) if tone is None else np.asarray(tone,float)*np.ones(n);s.name=name;s.mo=None

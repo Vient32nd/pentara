@@ -49,9 +49,9 @@ def fur(c,m,y=0,n=34,L=.085,r=.075,seed=1):
     for j in range(3):
         for i in range(n):a=(i+j*.33)/n*360-180;p=c.T(np.array([a]),np.array([c.Lv['sh']+.030-.030*j+y]),r-.012*j)[0];d=nrm(A(math.sin(a*D2),-.35-.25*j+g.uniform(-.2,.2),math.cos(a*D2)));c.P.append(spike([p-d*.02,p+d*L*.5+A(0,.012,0),p+d*L*g.uniform(.8,1.2)-A(0,.012,0)],.021,.0110,m,n=7,ref=A(0,1,0),w='chest',prof=PR([0,.35,1],[.8,1,0])))
 def tiara(c,h,n=5,L=.10,m='gold',a=70,y=40,g=True,jag=.35,wd=.0125):
-    X=np.linspace(-86,86,56);c.P.append(tube(np.array([h.scalp(x,y-9*(abs(x)/86)**2,.013)[0] for x in X]),.0072,'gold',raw_=True,k=8,flat=.6,w='head'))
+    X=np.linspace(-86,86,56);c.P.append(tube(np.array([h.scalp(x,y-9*(abs(x)/86)**2,.034)[0] for x in X]),.0072,'gold',raw_=True,k=8,flat=.6,w='head'))
     for i in range(n):
-        x=(i-(n-1)/2)/max(1,(n-1)/2)*a;p,d=h.scalp(x,y+2-9*(abs(x)/86)**2,.010);l=L*(1-jag*abs(x)/a);u=nrm(d*.35+A(0,1,-.04));c.P.append(sp([p,p+u*l*.5+d*.006,p+u*l],wd,.0065,m,'head',n=12,ref=d,prof=PR([0,.18,.5,1],[.55,1,.62,0])))
+        x=(i-(n-1)/2)/max(1,(n-1)/2)*a;p,d=h.scalp(x,y+2-9*(abs(x)/86)**2,.030);l=L*(1-jag*abs(x)/a);u=nrm(d*.35+A(0,1,-.04));c.P.append(sp([p,p+u*l*.5+d*.006,p+u*l],wd,.0065,m,'head',n=12,ref=d,prof=PR([0,.18,.5,1],[.55,1,.62,0])))
         if g:c.P+=gem(p+u*.018+d*.007,d,u,.0072,.0105,'gem','gold','drop',w='head')
 def halo(c,r=.42,m='gold',n=24,L=.09,sm='gold',alt=None,z=-.26,yy=.28,spd=.12,W='@halo',wd=.014):
     o=A(0,c.Lv['chest']+yy,z);c.P+=[ring3(r,.0125,m,100,w=W,o=o),ring3(r*.90,.0045,'glow',90,w=W,o=o)]

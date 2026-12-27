@@ -2,7 +2,7 @@ import sys,importlib;sys.path.insert(0,'/home/claude/forge/lib');sys.path.insert
 from kit import *
 import forge,asm
 def go(name,lod=.62,ao=True):
-    t=time.time();forge.setlod(lod);m=importlib.import_module(name);b=Body(m.SEX,**getattr(m,'BODY',{}));reset();D='/home/claude/forge/out/'+name;asm.REG.clear();P,M,ND=m.build(b,D)
+    t=time.time();forge.setlod(lod);import common;common.HID[0]=name;m=importlib.import_module(name);b=Body(m.SEX,**getattr(m,'BODY',{}));reset();D='/home/claude/forge/out/'+name;asm.REG.clear();P,M,ND=m.build(b,D);common.hatfit(b,P)
     if 'trimc' not in M:M['trimc']=asm.pmat('trimc',asm.REG['gold']['c'],.45,.50,bump=.45,bscale=620)
     G=merge(b,P,ND)
     if ao:vao(G)

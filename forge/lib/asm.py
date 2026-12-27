@@ -34,7 +34,9 @@ def merge(b,parts,nodes=None):
         if isinstance(p.w,str) and p.w[0]=='@':nd=p.w[1:];W=np.zeros((len(p.v),NJ+NF));pre=nd+'|';par=(nodes or {}).get(nd,{}).get('parent','chest');W[:,JN.index(par) if par in JN else 0]=1
         else:W=fingers30(b,p,b.weights(p));pre=''
         for m in np.unique(p.m.astype(str)):
-            t=p.t[p.m.astype(str)==m];u,i=np.unique(t,return_inverse=True);D.setdefault(pre+m,[]).append((p.v[u],i.reshape(-1,3),p.uv[u],W[u],p.sway[u],p.tone[u],{a:d[u] for a,d in p.mo.items()} if p.mo else None))
+            t=p.t[p.m.astype(str)==m];u,i=np.unique(t,return_inverse=True);uv_=p.uv[u]
+            if ('hair' in m or 'beard' in m) and not getattr(p,'lk',False):uv_=np.stack([.5+.5*np.mod(uv_[:,0],1.0001),uv_[:,1]],1)
+            D.setdefault(pre+m,[]).append((p.v[u],i.reshape(-1,3),uv_,W[u],p.sway[u],p.tone[u],{a:d[u] for a,d in p.mo.items()} if p.mo else None))
     out={}
     for m,L in D.items():
         o=np.cumsum([0]+[len(l[0]) for l in L[:-1]]);out[m]=dict(v=np.vstack([l[0] for l in L]),t=np.vstack([l[1]+k for l,k in zip(L,o)]),uv=np.vstack([l[2] for l in L]),w=np.vstack([l[3] for l in L]),sway=np.concatenate([l[4] for l in L]),tone=np.concatenate([l[5] for l in L]))
@@ -42,7 +44,7 @@ def merge(b,parts,nodes=None):
     return out
 REG={}
 def pmat(name,c,metal=0,rough=.5,emit=0,ec=None,spec=.5,coat=0,sheen=0,tex=None,alpha=None,noise=.0,trans=0,edge=0,bump=0,bscale=60,sss=0,aniso=0,grad=None,vcol=True):
-    REG[name]=dict(c=c,metal=metal,rough=rough,emit=emit,ec=ec,spec=spec,coat=coat,sheen=sheen,tex=os.path.basename(tex) if tex else None,alpha=bool(alpha),noise=noise,bump=bump,vcol=vcol,aniso=aniso)
+    REG[name]=dict(c=c,metal=metal,rough=rough,emit=emit,ec=ec,spec=spec,coat=coat,sheen=sheen,tex=os.path.basename(tex) if tex else None,alpha=bool(alpha),noise=noise,bump=bump,vcol=vcol,aniso=aniso,**({'hv':1} if 'hair' in name or 'beard' in name else {}))
     m,n,b=new_mat(name);L=n.links;col=n.nodes.new('ShaderNodeRGB');col.outputs[0].default_value=(*srgb(c),1);out=col.outputs[0]
     if tex:
         t=n.nodes.new('ShaderNodeTexImage');t.image=img(tex);out=t.outputs['Color']
@@ -117,7 +119,10 @@ def export(b,D,mats,nodes,path,meta):
         v,t=d['v'],d['t'];fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]);fu=nrm(fn);key=np.round(v*2e4).astype(np.int64);_,pid=np.unique(key,axis=0,return_inverse=True);pid=pid.ravel();c=pid[t].ravel();fi=np.repeat(np.arange(len(t)),3);od=np.argsort(c,kind='stable');c_,f_=c[od],fi[od];st=np.r_[0,np.flatnonzero(np.diff(c_))+1,len(c_)];cn=np.empty((len(c),3));hr='hair' in k or 'beard' in k;cosT=math.cos((78 if hr else 42)*D2)
         for a,z in zip(st[:-1],st[1:]):
             F=f_[a:z];U=fu[F];M=(U@U.T)>cosT;cn[od[a:z]]=M@fn[F]
-        cn=nrm(cn);cv_=t.ravel();q=np.concatenate([cv_[:,None],np.round(cn*60).astype(int)],1);_,fi2,inv=np.unique(q,axis=0,return_index=True,return_inverse=True);vi=cv_[fi2];T2=inv.reshape(-1,3).astype(np.uint32);W=d['w'][vi];o4=np.argsort(-W,axis=1)[:,:4];w4=np.take_along_axis(W,o4,1);w4=w4/np.maximum(w4.sum(1,keepdims=True),1e-9);ak=.34 if hr else .46 if re.match(r'^(white|cloth|silk|cape|gown|ivory|kimono|satin2?|lace|robe|paper)$',k.split('|')[-1]) else .80;tn=np.clip(d['tone'][vi]*(1-ak*(1-d.get('ao',np.ones(len(v)))[vi])),0,1.6)/1.6
+        cn=nrm(cn);cv_=t.ravel()
+        if k.startswith('hair'):  # pháp tuyến nghiêng theo khối đầu: tóc bắt sáng như một mái liền, hết kiểu ống nhựa
+            H_=b.j['head'];pv=v[cv_];e1=nrm(pv-(H_+np.array([0,.085,.0])));e2=pv-np.array([0,0,-.01]);e2[:,1]=0;e2=nrm(e2);kh=smooth(H_[1]+.03,H_[1]-.09,pv[:,1])[:,None];ax=nrm(e1*(1-kh)+e2*kh);sg=np.sign((cn*ax).sum(1,keepdims=True));cn=np.where(sg>=0,nrm(cn*.42+ax*.72),cn)
+        q=np.concatenate([cv_[:,None],np.round(cn*60).astype(int)],1);_,fi2,inv=np.unique(q,axis=0,return_index=True,return_inverse=True);vi=cv_[fi2];T2=inv.reshape(-1,3).astype(np.uint32);W=d['w'][vi];o4=np.argsort(-W,axis=1)[:,:4];w4=np.take_along_axis(W,o4,1);w4=w4/np.maximum(w4.sum(1,keepdims=True),1e-9);ak=.34 if hr else .46 if re.match(r'^(white|cloth|silk|cape|gown|ivory|kimono|satin2?|lace|robe|paper)$',k.split('|')[-1]) else .80;tn=np.clip(d['tone'][vi]*(1-ak*(1-d.get('ao',np.ones(len(v)))[vi])),0,1.6)/1.6
         g=dict(name=k,n=len(vi),nt=len(T2),pos=put(v[vi].astype(np.float32)),nrm=put(cn[fi2].astype(np.float32)),uv=put(np.clip(np.stack([d['uv'][vi][:,0],1-d['uv'][vi][:,1]],1),0,1).astype(np.float32)),jt=put(o4.astype(np.uint8)),wt=put(w4.astype(np.float32)),fx=put(np.stack([tn,np.clip(d['sway'][vi]/2,0,1)],1).astype(np.float32)),idx=put(T2))
         if 'morph' in d:g['morph']={a:put(m[vi].astype(np.float32)) for a,m in d['morph'].items()}
         G.append(g)
