@@ -11,7 +11,7 @@ def f_mau(c):
     # 3. áo choàng và cổ áo
     cp(c,'coat','lining',y1=.02,a0=80,flare=.74);col(c,'coat','lining',.16,52,.10)
     # 4. tóc: (gốc, thân, ngọn). L dài, up dựng lên, back hất sau, sp độ tỏa, bang kiểu mái (SIDE, curtain(), fringe(), None)
-    hM(c,('#2a0d10','#7a1f24','#ff9a7a'),L=.17,w=.0160,grav=.06,wave=.010,line='peak',up=1.05,back=-.55,bk=-.15,sp=.60,bang=SIDE)
+    hM(c,('#2a0d10','#7a1f24','#ff9a7a'),L=.30,w=.0180,grav=.20,wave=.012,line='peak',up=.80,back=-.55,bk=-.15,sp=.60,bang=SIDE)
     # 5. vũ khí: gốc tọa độ là chỗ nắm tay, lưỡi chạy theo +y. W là tên nút, '@weapon' tay phải, '@weapon2' tay trái
     W='@weapon';c.P+=[tube(np.array([[0,-.13,0],[0,0,0],[0,.10,0]]),.0145,'leather',raw_=True,k=12,w=W),ball(A(0,-.15,0),.021,'gem',W,16)]
     c.P+=[sp([A(k*.01,.110,0),A(k*.080,.108,0),A(k*.130,.150,0)],.024,.014,'gold',W,n=14) for k in(1,-1)]+gem(A(0,.120,.018),A(0,0,1),A(0,1,0),.018,.024,'gem','gold','rhomb',w=W)

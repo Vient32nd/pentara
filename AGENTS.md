@@ -16,10 +16,13 @@ Game 3D đối kháng 1v1 góc nhìn thứ nhất. Trang chạy thật: https://
 ## Bố cục (đường dẫn tính từ thư mục này)
 - `game3/src/*.js`: mã game, ghép theo thứ tự trong `game3/build.sh`. `80_ui.js` giao diện, `77_shop.js` cửa hàng, `70_game.js` trận đấu, `75b_live.js` quản trị, `72_explore.js` khám phá, `59*_new.js` bộ chiêu, `33b_d12.js` dáng.
 - `game3/src/00_head.html` là tệp SINH RA. Sửa HTML ở `bk/00_head.v2.html`, CSS ở `forge/glass/aov.css`.
-- `game3/art` ảnh thẻ, biểu tượng; `forge/hero` mô hình đã xuất; `forge/heroes/q*.py` mã dựng tướng (cần bpy, chạy trong Linux; trên Windows chỉ sửa chỉ số, chiêu, ảnh, giao diện).
+- `game3/art` ảnh thẻ, biểu tượng; `forge/hero` mô hình đã xuất; `forge/heroes/q*.py` mã dựng tướng (Blender dạng thư viện).
 - `cards/` chụp thẻ (`cfg.mjs` dáng và góc máy, `splash.py` khung hình, `bgx.py` nền riêng). `ui/` vẽ biểu tượng chiêu.
 - `pentara/` là kho nhánh main đang chạy thật: `api/`, `lib/` là backend; `public/` là tệp SINH RA, đừng sửa tay.
 - `win/app/main.go` là app Windows, tải thẳng trang web nên sửa web thì exe tự có. Chỉ dựng lại khi sửa main.go.
+
+## Dựng tướng mới
+Đọc `TUONG.md` và làm đúng thứ tự trong đó. Phải tự mở ảnh xem thử ở mỗi bước, chưa đẹp thì làm lại.
 
 ## Quy trình mỗi lần sửa
 1. `git pull --ff-only origin source` và `git -C pentara pull --ff-only origin main`.

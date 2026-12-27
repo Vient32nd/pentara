@@ -22,7 +22,8 @@ if not sys.flags.utf8_mode:sys.exit(subprocess.run([sys.executable,'-X','utf8',*
 ROOT=os.path.dirname(os.path.abspath(__file__)).replace('\\','/');T=ROOT+'/t';WIN=os.name=='nt'
 TMP=ROOT+'/tmp';os.makedirs(TMP,exist_ok=True)
 def fix(s):
-    s=s.replace('/home/claude',ROOT).replace('/tmp/t/',T+'/').replace('/tmp/w_',T+'/w_');s=re.sub(r"(?<![\w/])/tmp/",TMP+'/',s)
+    # đổi một lượt duy nhất, để thư mục dự án nằm đâu cũng đúng
+    s=re.sub(r"/home/claude|(?<![\w/])/tmp/(t/|w_)?",lambda m:ROOT if m[0][1]=='h' else {'t/':T+'/','w_':T+'/w_',None:TMP+'/'}[m[1]],s)
     return re.sub(r"(libdrape|/k)\.so'",r"\1.dll'",s) if WIN else s
 def run(*a,**k):
     if WIN and a[0] in('npm','npx','vercel'):a=(shutil.which(a[0]+'.cmd') or a[0]+'.cmd',)+a[1:]
@@ -56,9 +57,9 @@ def tool(p,*a,cwd=None):
 def node_tool(p,*a,cwd):
     r=uopen(ROOT+'/t/run3.mjs').read();c=os.environ.get('PT_CHROME') or next((x for x in (['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',os.environ.get('LOCALAPPDATA','').replace('\\','/')+'/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'] if WIN else ['/usr/bin/google-chrome','/usr/bin/chromium','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']) if os.path.exists(x)),None)
     if not c:sys.exit('không thấy Chrome hay Edge, đặt biến PT_CHROME')
-    r=r.replace('/usr/bin/google-chrome',c);a="const f='/home/claude/game3/'+q[1]";assert a in r;r=r.replace(a,"const f=(q[1].startsWith('hero/')?'/home/claude/forge/':'/home/claude/game3/')+q[1]")
+    r=r.replace('/usr/bin/google-chrome',c);old="const f='/home/claude/game3/'+q[1]";assert old in r;r=r.replace(old,"const f=(q[1].startsWith('hero/')?'/home/claude/forge/':'/home/claude/game3/')+q[1]")
     if WIN and not os.environ.get('PT_SOFT'):r=r.replace("'--use-angle=swiftshader','--enable-unsafe-swiftshader'","'--use-angle=d3d11'")
-    def imp(s):s=fix(s).replace(T+'/run3.mjs',T+'/_run3.mjs').replace("'./run3.mjs'","'"+T+"/_run3.mjs'");return re.sub(r"(from |import\()'((?:[A-Za-z]:)?/[^']*)'",lambda m:m[1]+"'"+('file:///' if WIN else 'file://')+m[2].replace(' ','%20')+"'",s)
+    def imp(s):s=fix(s.replace('/tmp/t/run3.mjs','/tmp/t/_run3.mjs').replace("'./run3.mjs'","'/tmp/t/_run3.mjs'"));return re.sub(r"(from |import\()'((?:[A-Za-z]:)?/[^']*)'",lambda m:m[1]+"'"+('file:///' if WIN else 'file://')+m[2].replace(' ','%20')+"'",s)
     uopen(T+'/_run3.mjs','w').write(fix(r));d,b=os.path.split(p);q=f'{ROOT}/{d}/_{b}';uopen(q,'w').write(imp(uopen(ROOT+'/'+p).read()));run('node',q,*a,cwd=ROOT+'/'+cwd)
 def sheet(files,out,n=4,h=480):
     import cv2,numpy as np
@@ -84,7 +85,9 @@ def card(i,w='900'):
 def icons(i):
     if not os.path.exists(f'{TMP}/{i}_bust.png'):hero_view(i,'bust','10','420')
     tool('ui/strips.py',i);sheet([f'{ROOT}/game3/art/sk-{i}.webp'],f'{TMP}/icons-{i}.png',1,192)
-def bg(i):tool('cards/bgx.py',i)
+def bg(i):
+    if not os.path.exists(f'{TMP}/{i}_wide.png'):hero_view(i,'wide','10','420')
+    tool('cards/bgx.py',i);print('xem',f'{TMP}/bg_{i}.jpg')
 def build():
     s=uopen(ROOT+'/game3/build.sh').read();L=re.search(r'cat (00_head\.html .*?) > \.\./index\.html',s)[1].split()
     ids=sorted(f[:-7] for f in os.listdir(ROOT+'/game3/art') if f.endswith('-s.webp'));lq=ROOT+'/game3/src/06_lq.js'
