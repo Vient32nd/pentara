@@ -3,6 +3,8 @@ import { getUser, putUser, getCfg, setCfg } from '../lib/store.js';
 import { BASE, cleanCfg, giftOf, state, give, today } from '../lib/daily.js';
 import { vipLv, vipGift } from '../lib/vip.js';
 import { isAdmin } from '../lib/admin.js';
+import * as boss from '../lib/boss.js';
+import { live } from '../lib/live.js';
 
 const cfg = async () => (await getCfg('daily')) || BASE;
 
@@ -35,6 +37,17 @@ export const POST = wrap(async (req) => {
     u.ml = [];
     if (!(await putUser(o.i, u, true, true))) throw new Bad('full', 503);
     return json({ gift: got, ...state(u), cfg: await cfg(), ...pub(u) });
+  }
+  if (b.op === 'boss') return json({ boss: boss.view(u, (await live()).hide) });
+  if (b.op === 'bgo') { // dùng một lượt thách đấu
+    const r = boss.start(u, o.i, b.k, (await live()).hide);
+    if (!(await putUser(o.i, u))) throw new Bad('full', 503);
+    return json({ ...r, v: u.v, boss: boss.view(u, (await live()).hide) });
+  }
+  if (b.op === 'bend') {
+    const got = boss.end(u, o.i, b.t, !!b.win);
+    if (got.length && !(await putUser(o.i, u, true))) throw new Bad('full', 503);
+    return json({ gift: got, boss: boss.view(u, (await live()).hide), ...pub(u) });
   }
   if (b.op === 'set' || b.op === 'reset') {
     if (!isAdmin(o, u)) throw new Bad('admin', 403);
