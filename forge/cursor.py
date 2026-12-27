@@ -21,22 +21,38 @@ def gear(x,y,r,n,z,h,m,hole=.4):
     return plate(P,z,h,m,.012,(ci(x,y,r*hole),))
 def ball(x,y,z,r,m):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=(x,y,z),segments=24,ring_count=14);o=bpy.context.object;o.data.materials.append(m);bpy.ops.object.shade_smooth()
-# mũi ở (0,0), thân xuôi xuống phải
-A=[(0,0),(0,-2.62),(.60,-2.10),(1.02,-3.02),(1.62,-2.74),(1.20,-1.86),(1.98,-1.80)]
-ce=(.72,-1.52);sc=lambda P,k:[(ce[0]+(x-ce[0])*k,ce[1]+(y-ce[1])*k) for x,y in P]
-plate(A,0,.30,K,.09)
-# khung vàng bao quanh, lòng đen để máy móc nổi lên
-plate(A,.16,.12,G,.035,([(.17,-.42),(.17,-2.22),(.66,-1.80),(1.08,-2.72),(1.32,-2.61),(.92,-1.70),(1.50,-1.66)],))
-plate([(.06,-.16),(.34,-.50),(.34,-.86),(.17,-1.02),(.06,-1.02)],.30,.10,G,.03);plate([(.16,-.18),(.98,-.98),(.66,-1.00),(.42,-.80),(.42,-.48)],.30,.10,G2,.03)
-for y in(-1.18,-1.38,-1.58,-1.78):plate([(.05,y),(.05,y-.12),(.26,y-.12),(.30,y)],.28,.09,G,.015)
-plate(ci(.62,-1.36,.43),.22,.08,K,.02);gear(.62,-1.36,.41,9,.34,.12,G);gear(.62,-1.36,.24,8,.46,.10,K,.55);ball(.62,-1.36,.46,.125,L)
-plate([(.80,-1.92),(1.16,-1.80),(1.52,-2.62),(1.16,-2.80)],.20,.06,K,.0)
-for t in range(5):u=t*.175;plate([(.80+.36*u,-1.90-.86*u),(1.14+.38*u,-1.77-.86*u),(1.17+.38*u,-1.85-.86*u),(.83+.36*u,-1.98-.86*u)],.30,.08,G if t%2 else G2,.018)
-plate(ci(1.36,-1.70,.20),.26,.08,K,.02);gear(1.36,-1.70,.20,7,.36,.09,G);ball(1.36,-1.70,.42,.07,L)
-for x,y in((.12,-2.34),(1.10,-2.82),(1.42,-2.68),(1.80,-1.76)):ball(x,y,.26,.055,G)
+# hai mảnh kim loại vát cạnh ghép dọc theo sống mũi tên, khe ghép hắt sáng, ngọc cắt giác ở giữa
+CG=(.30,.95,1.) if not hot else (1.,.50,.14)
+ML=mat('ml',(1.,.50,.08),.7,.28);MR=mat('mr',(.80,.70,.56),.8,.24);GH=mat('gh',CG,0,.2,.95)
+def em(n,c):M=mat(n,(0,0,0),0,1,1,c);M.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=0;return M
+JW=[em('j%d'%i,c) for i,c in enumerate([(.05,.62,1.),(.0,.20,.75),(.0,.10,.45),(.02,.38,.95),(.55,.95,1.)] if not hot else [(1.,.42,.03),(.75,.12,.0),(.45,.05,.0),(.95,.25,.01),(1.,.85,.40)])]
+def mesh(V,F,m,name='m'):
+    d=bpy.data.meshes.new(name);d.from_pydata(V,[],[f for f in F]);d.update();o=bpy.data.objects.new(name,d)
+    for q in (m if isinstance(m,list) else [m]):d.materials.append(q)
+    S.collection.objects.link(o);return o
+T=(0,0);R=(1.86,-1.74);Q=(1.22,-2.78);B=(0,-2.56);M_=(.60,-2.665);ce=(.70,-1.72)
+k=lambda p,q,z:(ce[0]+(p[0]-ce[0])*q,ce[1]+(p[1]-ce[1])*q,z)
+plate([k(p,1.075,0)[:2] for p in(T,R,Q,B)],-.12,.16,K,.05)      # đế đen viền ngoài
+plate([k(p,.97,0)[:2] for p in(T,R,Q,B)],.0,.06,GH,.0)          # ánh sáng hắt qua khe ghép
+def half(P,m,sx,sy):
+    V=[];n=len(P)
+    for q,z in((1,0.),(.90,.20),(.72,.36),(.47,.16),(.47,.0)):
+        for i,p in enumerate(P):
+            v=k(p,q,z);e=1 if i in(0,n-1) else .35;V.append((v[0]+sx*e,v[1]+sy*e,z))
+    F=[(r*n+i,r*n+i+1,(r+1)*n+i+1,(r+1)*n+i) for r in range(4) for i in range(n-1)]
+    F+=[tuple(r*n for r in range(5)),tuple(r*n+n-1 for r in range(4,-1,-1))];o=mesh(V,F,m)
+    b=o.modifiers.new('b','BEVEL');b.width=.018;b.segments=2
+half([T,B,M_],ML,-.040,.0);half([M_,Q,R,T],MR,.040,.0)
+# chốt khoá giữ hai mảnh
+plate([k(p,1,0)[:2] for p in((.46,-2.36),(.80,-2.42),(.84,-2.62),(.42,-2.55))],.34,.10,ML,.03);ball(.63,-2.49,.42,.055,K)
+# ngọc trên ổ đen
+plate([k(p,.49,0)[:2] for p in(T,R,Q,B)],.12,.10,K,.02)
+g=[k(p,.41,.20) for p in(T,R,Q,B)];t=[k(p,.17,.52) for p in(T,R,Q,B)]
+gem=mesh(g+t,[(i,(i+1)%4,4+(i+1)%4,4+i) for i in range(4)]+[(4,5,6,7)],JW)
+for i,f in enumerate(gem.data.polygons):f.material_index=i
 W=bpy.data.worlds.new('w');S.world=W;W.use_nodes=True;W.node_tree.nodes['Background'].inputs[0].default_value=(.30,.27,.24,1)
 def area(p,t,e,s,c):
     l=bpy.data.lights.new('a','AREA');l.energy=e;l.size=s;l.color=c;o=bpy.data.objects.new('a',l);o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler();S.collection.objects.link(o)
-area((-2.4,2.2,4),(.8,-1.4,0),420,2.2,(1,.96,.88));area((4,-1,2.4),(.8,-1.4,0),240,1.2,(1,.60,.30));area((-1.5,-5,2.2),(.8,-1.4,0),160,1.6,(.55,.65,1.))
+area((-2.4,2.2,4),(.8,-1.4,0),270,2.2,(1,.96,.88));area((4,-1,2.4),(.8,-1.4,0),240,1.2,(1,.60,.30));area((-1.5,-5,2.2),(.8,-1.4,0),160,1.6,(.55,.65,1.))
 c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=3.36;o=bpy.data.objects.new('c',c);o.location=(1.44,-1.44,8);S.collection.objects.link(o);S.camera=o
 r=S.render;r.engine='CYCLES';S.cycles.samples=48;S.cycles.use_denoising=False;r.resolution_x=r.resolution_y=256;r.film_transparent=True;r.image_settings.color_mode='RGBA';S.view_settings.view_transform='Standard';r.filepath='/tmp/cur/c2.png' if hot else '/tmp/cur/c1.png';bpy.ops.render.render(write_still=True)
