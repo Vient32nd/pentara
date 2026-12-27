@@ -12,3 +12,6 @@ __pycache__
 .vercel
 *.local
 auth.json
+t/_*
+t/w_*
+t/bundle.mjs

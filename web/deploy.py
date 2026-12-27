@@ -11,21 +11,24 @@ def sync(src,dst):
         if not os.path.exists(dst+f) or not filecmp.cmp(src+f,dst+f,False):shutil.copyfile(src+f,dst+f);n+=1
     for f in os.listdir(dst):
         if f not in S:os.remove(dst+f);n+=1
+def xor(b):
+    n=len(b);s=(0x9E3779B9^(n*0x5bd1e995&0xffffffff))or 1;m=0xffffffff;K=bytearray()
+    for _ in range((n+3)//4):s^=s<<13&m;s^=s>>17;s^=s<<5&m;K+=s.to_bytes(4,'little')
+    return (int.from_bytes(b,'little')^int.from_bytes(K[:n],'little')).to_bytes(n,'little')
 def pack(src,dst):
     global n
     os.makedirs(dst,exist_ok=True);keep=set()
     for f in sorted(os.listdir(src)):
         if not f.endswith('.json'):continue
         b=open(src+f,'rb').read();q=hashlib.sha1(b).hexdigest();h.update(f.encode()+q.encode());o=f[:-5]+'.bin';keep.add(o);c=C+q+'.bin'
-        if not os.path.exists(c):open(c+'.gz','wb').write(gzip.compress(b,9,mtime=0));subprocess.run([C+'xor',c+'.gz',c],check=True);os.remove(c+'.gz')
+        if not os.path.exists(c):
+            old=open(dst+o,'rb').read() if os.path.exists(dst+o) else b''
+            try:same=old and gzip.decompress(xor(old))==b
+            except Exception:same=False
+            open(c,'wb').write(old if same else xor(gzip.compress(b,9,mtime=0)))
         if not os.path.exists(dst+o) or not filecmp.cmp(c,dst+o,False):shutil.copyfile(c,dst+o);n+=1
     for f in os.listdir(dst):
         if f not in keep:os.remove(dst+f);n+=1
-if not os.path.exists(C+'xor'):
-    open(C+'xor.c','w').write('''#include <stdio.h>
-#include <stdlib.h>
-#include <stdint.h>
-int main(int c,char**v){FILE*f=fopen(v[1],"rb");fseek(f,0,2);long n=ftell(f);rewind(f);unsigned char*b=malloc(n);if(fread(b,1,n,f)!=n)return 1;fclose(f);uint32_t s=0x9E3779B9u^((uint32_t)n*0x5bd1e995u);if(!s)s=1;for(long i=0;i<n;i++){if((i&3)==0){s^=s<<13;s^=s>>17;s^=s<<5;}b[i]^=(s>>((i&3)*8))&255;}f=fopen(v[2],"wb");fwrite(b,1,n,f);fclose(f);return 0;}''');subprocess.run(['gcc','-O2','-o',C+'xor',C+'xor.c'],check=True)
 sync(G+'art/',P+'art/')
 for d,s in(('hero/',H),('kit/',G+'kit/'),('snd/',G+'snd/')):pack(s,P+d)
 v=h.hexdigest()[:8];x=open(G+'index.html',encoding='utf8').read()
@@ -56,7 +59,8 @@ def ver(t):
     t=t.replace("art/${id}-${z?'p':p}.webp`","art/${id}-${z?'p':p}.webp?v="+fv('art/${')+"`").replace("art/${id}-${z?'p':p}.webp\"","art/${id}-${z?'p':p}.webp?v="+fv('art/${')+"\"")
     t,k1=re.subn(r'((?:art)/[^\'"`)\s<>]*?\.webp)(?=[\'"`)])',lambda m:m[1]+'?v='+fv(m[1]),t);t,k2=re.subn(r'((?:hero|kit|snd)/[^\'"`)\s<>]*?)\.json(?=[\'"`)])',lambda m:m[1]+'.bin?v='+fv(m[1]+'.bin'),t);return t,k1+k2
 js=each(js);print('phiên bản riêng:',{d:len(q) for d,q in FVM.items()},js.count('FV.art['),js.count('FV.hero['));js,k=ver(js);open('/tmp/w_in.mjs','w').write(js)
-subprocess.run(['/tmp/t/node_modules/.bin/esbuild','/tmp/w_in.mjs','--minify','--format=esm','--target=es2022','--charset=utf8','--legal-comments=none','--outfile=/tmp/w_out.mjs','--log-level=error','--allow-overwrite'],check=True)
+ES='/tmp/t/node_modules/@esbuild/win32-%s/esbuild.exe'%('arm64' if 'ARM64' in os.environ.get('PROCESSOR_ARCHITECTURE','') else 'x64') if os.name=='nt' else '/tmp/t/node_modules/.bin/esbuild'
+subprocess.run([ES,'/tmp/w_in.mjs','--minify','--format=esm','--target=es2022','--charset=utf8','--legal-comments=none','--outfile=/tmp/w_out.mjs','--log-level=error','--allow-overwrite'],check=True)
 r=subprocess.run(['node','/home/claude/web/enc.mjs','/tmp/w_out.mjs',P+'g/',R+'lib/keys.js'],check=True,capture_output=True,text=True).stdout.strip();gid=r.split()[0]
 LD='''<script type="module">
 const g="%s",Z=ms=>new Promise(r=>setTimeout(r,ms));let u;for(let t=0;;t++)try{const[k,b]=await Promise.all([fetch("/api/k?h="+g,{method:"POST"}).then(r=>r.ok?r.json():Promise.reject(r.status)),fetch("/g/"+g+".bin").then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))]),B=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),K=await crypto.subtle.importKey("raw",B(k.k),"AES-GCM",!1,["decrypt"]),d=await crypto.subtle.decrypt({name:"AES-GCM",iv:B(k.i)},K,b);u=URL.createObjectURL(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("gzip")),{headers:{"content-type":"text/javascript"}}).blob());break}catch(e){if(t>2){bootFail("Không tải được trò chơi"+(typeof e=="number"?" (mã "+e+")":"")+". Kiểm tra mạng rồi tải lại trang.");break}await Z(900*(t+1))}
