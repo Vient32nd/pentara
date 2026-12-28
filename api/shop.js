@@ -9,7 +9,7 @@ import { one } from '../lib/daily.js';
 import { isAdmin } from '../lib/admin.js';
 import { BASE, shopCfg, cleanShop, BANK, newKey, payCfg, cleanPay, savePay, newCode, showPay, fitPack, poCreate, poPaid, poHook, cleanPo, BINS, brief, settle, getOrder, putOrder, logOrder } from '../lib/shop.js';
 import { setCfg } from '../lib/store.js';
-import { live, price, onSale, offOf, heroOff, cut } from '../lib/live.js';
+import { live, price, onSale, offOf, heroOff, cut, needMon } from '../lib/live.js';
 import { ps } from '../lib/pass.js';
 
 // giá đang bán là v; đang khuyến mãi thì kèm giá gốc o và hạn e
@@ -27,13 +27,16 @@ export const GET = wrap(async (req) => {
     if (d.po && d.s === 'wait' && Date.now() - d.t > 15e3 && Math.random() < .34) { const p = await payCfg(), a = p.po ? await poPaid(p.po, d) : 0; if (a) await settle(d, a, 'payos'); }
     return json({ s: d.s, ...(d.s === 'paid' ? { gift: d.g, pass: d.pass, ...pub(u) } : {}) });
   }
-  return json(view(await shopCfg(), await payCfg(), u));
+  const L = await live(), w = view(await shopCfg(), await payCfg(), u);
+  return json(L.mon ? w : { ...w, top: [], gem: [], pay: 0 });
 });
 
 export const POST = wrap(async (req) => {
   const o = who(req), b = await body(req, 40000);
   hit('sh:' + o.i, 80, 600e3);
   const u = same(o, await getUser(o.i));
+  await live(); // đọc công tắc khuyến mãi trước khi tính giá
+  if (['gbuy', 'part', 'hero', 'chest', 'order'].includes(b.op)) await needMon();
   if (b.op === 'buy') { // mua bằng xu
     const x = (await shopCfg()).shop.find((q) => q.id === b.id && q.on), v = x && price(x);
     if (!x) throw new Bad('gone', 404);

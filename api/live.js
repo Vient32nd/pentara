@@ -37,6 +37,7 @@ export const POST = wrap(async (req) => {
     if (!(await putUser(o.i, u, G.some((x) => x.k === 'part' || x.k === 'gem')))) throw new Bad('full', 503);
     return json({ gift: got, ...pub(u) });
   }
+  if ((b.op === 'pbuy' || b.op === 'plv') && !L.mon) throw new Bad('monoff', 409);
   if (b.op === 'pbuy') { // mở Pass bằng gem
     const q = ps(u), v = Math.round(price(L.pass) / 100);
     if (!L.pass.on) throw new Bad('gone', 404);
@@ -57,6 +58,7 @@ export const POST = wrap(async (req) => {
   }
   if (!isAdmin(o, u)) throw new Bad('admin', 403);
   if (b.op === 'adm') return json(adm(L));
+  if (b.op === 'sw') { if (b.k !== 'mon' && b.k !== 'promo') throw new Bad('op'); L[b.k] = b.on ? 1 : 0; return json(adm(await saveLive(L))); } // công tắc tổng
   if (b.op === 'hide') {
     if (!HERO.includes(b.h) || b.h === 'rhen') throw new Bad('gone', 404);
     L.hide = L.hide.filter((x) => x !== b.h); if (b.on) L.hide.push(b.h);
