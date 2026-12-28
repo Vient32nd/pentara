@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { wrap, json, body, Bad, who, same, hit, tidy, idOf, season } from '../lib/core.js';
 import { getUser, getFr, putFr, dir, dirPut, mem } from '../lib/store.js';
+import { isAdmin } from '../lib/admin.js';
+import { supNote, supMine, supSay, supList, supRead, supReply } from '../lib/sup.js';
 import { mini, full } from '../lib/card.js';
 
 const MAXF = 60, MAXI = 40, ID = /^[0-9a-f]{24}$/;
@@ -15,7 +17,8 @@ export const GET = wrap(async (req) => {
     hit('fp:' + o.i, 120, 600e3);
     await mem.set('on:' + o.i, { t: Date.now(), s: q.get('s') === 'fight' ? 'fight' : 'menu' }, 180);
     const F = await getFr(o.i), v = await inv(o.i);
-    return json({ q: Object.keys(F.i).length, f: Object.keys(F.f).length, ...(v ? { inv: { n: v.n, i: v.a, room: v.room } } : {}) });
+    const n = await supNote(o.i);
+    return json({ ...(n ? { sp: n } : {}), q: Object.keys(F.i).length, f: Object.keys(F.f).length, ...(v ? { inv: { n: v.n, i: v.a, room: v.room } } : {}) });
   }
   hit('fg:' + o.i, 160, 600e3);
   const u = same(o, await getUser(o.i));
@@ -43,9 +46,16 @@ export const GET = wrap(async (req) => {
 
 // { op: 'add' gửi lời mời | 'ok' nhận | 'no' từ chối | 'del' hủy bạn, i } và rủ đấu: 'inv', 'invok', 'invno', 'invq'
 export const POST = wrap(async (req) => {
-  const o = who(req), b = await body(req, 2000), op = b.op;
-  hit('fw:' + o.i, 60, 600e3);
-  const u = same(o, await getUser(o.i)), i = uid(b.i);
+  const o = who(req), b = await body(req, 6000), op = b.op;
+  hit('fw:' + o.i, 160, 600e3);
+  const u = same(o, await getUser(o.i));
+  if (op === 'sup') return json(await supMine(o.i)); // mở khung hỗ trợ
+  if (op === 'say') { hit('sy:' + o.i, 15, 600e3); return json(await supSay(o.i, u, b.x)); }
+  if (op === 'supl' || op === 'supr' || op === 'supa') { // hộp thư của quản trị
+    if (!isAdmin(o, u)) throw new Bad('admin', 403);
+    return json(op === 'supl' ? await supList() : op === 'supr' ? await supRead(uid(b.i)) : await supReply(uid(b.i), b.x));
+  }
+  const i = uid(b.i);
   if (i === o.i) throw new Bad('who');
   const me = await getFr(o.i), t = Date.now();
   if (op === 'add') {

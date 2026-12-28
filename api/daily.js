@@ -1,12 +1,12 @@
 import { wrap, json, body, Bad, who, same, hit, pub } from '../lib/core.js';
 import { getUser, putUser, getCfg, setCfg } from '../lib/store.js';
-import { BASE, cleanCfg, giftOf, state, give, today } from '../lib/daily.js';
+import { BASE, renew, cleanCfg, giftOf, state, give, today } from '../lib/daily.js';
 import { vipLv, vipGift } from '../lib/vip.js';
 import { isAdmin } from '../lib/admin.js';
 import * as boss from '../lib/boss.js';
 import { live } from '../lib/live.js';
 
-const cfg = async () => (await getCfg('daily')) || BASE;
+const cfg = async () => renew(await getCfg('daily'));
 
 export const GET = wrap(async (req) => { const o = who(req), u = same(o, await getUser(o.i)); return json({ ...state(u), cfg: await cfg() }); });
 
@@ -19,7 +19,7 @@ export const POST = wrap(async (req) => {
     if (state(u).got) throw new Bad('claimed', 409, state(u));
     const c = await cfg(), day = state(u).day, got = give(u.s, giftOf(c, day), u);
     u.d = { c: day, l: today() };
-    if (!(await putUser(o.i, u, got.some((g) => g.k === 'hero')))) throw new Bad('full', 503);
+    if (!(await putUser(o.i, u, got.some((g) => g.k === 'hero' || g.k === 'rnd')))) throw new Bad('full', 503);
     return json({ gift: got, ...state(u), cfg: c, ...pub(u) });
   }
   if (b.op === 'vip') { // quà VIP mỗi ngày
