@@ -6,14 +6,14 @@ import { PG, PGX, CG, VT } from '../lib/vip.js';
 import { idOf, tidy } from '../lib/core.js';
 import { one } from '../lib/daily.js';
 import { isAdmin } from '../lib/admin.js';
-import { BASE, shopCfg, cleanShop, BANK, newKey, payCfg, cleanPay, savePay, newCode, brief, settle, getOrder, putOrder, logOrder } from '../lib/shop.js';
+import { BASE, shopCfg, cleanShop, BANK, newKey, payCfg, cleanPay, savePay, newCode, showPay, poCreate, poPaid, poHook, cleanPo, BINS, brief, settle, getOrder, putOrder, logOrder } from '../lib/shop.js';
 import { setCfg } from '../lib/store.js';
 import { live, price, onSale, offOf, cut } from '../lib/live.js';
 import { ps } from '../lib/pass.js';
 
 // giá đang bán là v; đang khuyến mãi thì kèm giá gốc o và hạn e
 const sell = (L) => L.filter((x) => x.on).map((x) => ({ id: x.id, n: x.n, on: 1, g: x.g, v: price(x), ...(onSale(x) ? { o: x.v, e: x.e || 0 } : {}) }));
-const view = (c, p) => ({ top: sell(c.top), shop: sell(c.shop), gem: sell(c.gem), pay: p.on && p.acc ? 1 : 0 });
+const view = (c, p) => ({ top: sell(c.top), shop: sell(c.shop), gem: sell(c.gem), pay: p.on && (p.po || p.acc) ? 1 : 0 });
 const bankOf = (p) => ({ bank: BANK[p.bank][0], bin: BANK[p.bank][1], acc: p.acc, name: p.name });
 
 // GET: hàng đang bán. GET ?o=MÃ: xem đơn đã vào tiền chưa, có rồi thì kèm tiến trình mới
@@ -23,6 +23,7 @@ export const GET = wrap(async (req) => {
     hit('oc:' + o.i, 400, 1800e3);
     const d = /^PTR[A-Z0-9]{7}$/.test(c) ? await getOrder(c) : null;
     if (!d || d.i !== o.i) throw new Bad('order', 404);
+    if (d.po && d.s === 'wait' && Date.now() - d.t > 15e3 && Math.random() < .34) { const p = await payCfg(), a = p.po ? await poPaid(p.po, d) : 0; if (a) await settle(d, a, 'payos'); }
     return json({ s: d.s, ...(d.s === 'paid' ? { gift: d.g, pass: d.pass, ...pub(u) } : {}) });
   }
   return json(view(await shopCfg(), await payCfg()));
@@ -75,15 +76,18 @@ export const POST = wrap(async (req) => {
     const L = b.id === 'pass' ? (await live()).pass : null, p = await payCfg();
     const x = L ? L.on && { ...L, n: 'Pass tháng ' + +ps(u).m.slice(5), g: [] } : (await shopCfg()).top.find((q) => q.id === b.id && q.on);
     if (!x) throw new Bad('gone', 404);
-    if (!p.on || !p.acc) throw new Bad('nopay', 409);
+    if (!p.on || !(p.po || p.acc)) throw new Bad('nopay', 409);
     if (L && ps(u).b) throw new Bad('ownp', 409);
     if (price(x) !== b.v) throw new Bad('newprice', 409);
     const d = { c: newCode(), i: o.i, n: u.n, p: x.n, v: price(x), g: x.g, ...(L ? { pass: 1 } : {}), s: 'wait', t: Date.now() };
+    let q = null;
+    if (p.po) { q = await poCreate(p.po, d).catch(() => null); if (!q) throw new Bad('payos', 502); d.po = 1; }
     await putOrder(d); await logOrder(brief(d));
+    if (q) return json({ c: d.c, v: d.v, p: d.p, qr: q.qrCode, m: q.description, bin: q.bin, acc: q.accountNumber, name: q.accountName, bank: BINS[q.bin] || Object.values(BANK).find((x) => x[1] === String(q.bin))?.[0] || '' });
     return json({ c: d.c, v: d.v, p: d.p, ...bankOf(p) });
   }
   if (!isAdmin(o, u)) throw new Bad('admin', 403);
-  if (b.op === 'adm') return json({ ...(await shopCfg()), payc: await payCfg(), banks: Object.entries(BANK).map(([k, v]) => [k, v[0]]), log: await orderLog(), gifts: (await getCfg('gifts')) || [] });
+  if (b.op === 'adm') return json({ ...(await shopCfg()), payc: showPay(await payCfg()), banks: Object.entries(BANK).map(([k, v]) => [k, v[0]]), log: await orderLog(), gifts: (await getCfg('gifts')) || [] });
   if (b.op === 'send') { // tặng vàng, bụi, gem, VIP cho người chơi theo tên
     const n = tidy(b.to), i = idOf(n), q = b.k === 'vip' ? { k: 'vip', n: Math.trunc(+b.n) } : one({ k: b.k, n: b.n, id: b.id });
     if (q.k === 'vip' && !(q.n >= 0 && q.n <= 8)) throw new Bad('gift');
@@ -101,7 +105,15 @@ export const POST = wrap(async (req) => {
     return json({ gifts: L });
   }
   if (b.op === 'set' || b.op === 'reset') { const c = b.op === 'reset' ? BASE : cleanShop(b.cfg); if (!(await setCfg('shop', c))) throw new Bad('full', 503); return json(c); }
-  if (b.op === 'pay') { const p = cleanPay(b.pay, await payCfg()); if (b.key) p.key = newKey(); if (!(await savePay(p))) throw new Bad('full', 503); return json({ payc: p }); }
+  if (b.op === 'pay') { const p = cleanPay(b.pay, await payCfg()); if (b.key) p.key = newKey(); if (!(await savePay(p))) throw new Bad('full', 503); return json({ payc: showPay(p) }); }
+  if (b.op === 'po') { // nối, thử lại hoặc gỡ payOS
+    const p = await payCfg();
+    if (b.off) delete p.po; else if (b.k) p.po = cleanPo(b.k); else if (!p.po) throw new Bad('pokey');
+    if (!p.key) p.key = newKey();
+    if (!(await savePay(p))) throw new Bad('full', 503);
+    if (p.po) { const e = await poHook(p.po); p.po = { ...p.po, w: e ? 0 : 1, e }; if (!(await savePay(p))) throw new Bad('full', 503); }
+    return json({ payc: showPay(p) });
+  }
   if (b.op === 'ok' || b.op === 'no') { // duyệt hoặc hủy tay
     const d = await getOrder(String(b.c || ''));
     if (!d) throw new Bad('order', 404);
