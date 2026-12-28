@@ -1,7 +1,8 @@
 /* ============================================================ NHIỆM VỤ HẰNG NGÀY, GEM VÀ VIP */
 const gemIc=w=>`<i class="i3 gmi"${w?` style="--w:${w}px"`:''}></i>`;
 // giá mảnh: Silas đắt hơn các tướng cùng bậc; 1 gem ngang 4 bụi ấn hoặc 12 vàng
-const PCX={ozrath:39000},GPX={ozrath:9750},GPR={R:7,SR:20,SSR:55,UR:150,EX:1200,SX:6500},GCH={b:10,s:27,g:67},pC0=c=>PCX[c.id]||CRAFT[c.rar],gC0=c=>GPX[c.id]||GPR[c.rar],pCost=c=>cutP(pC0(c),offP()),gCost=c=>cutP(gC0(c),offP());
+// giá mảnh = giá tướng chia năm; 1 gem đổi được 4 bụi ấn nên giá bụi gấp bốn giá gem
+const GCH={b:10,s:27,g:67},gC0=c=>Math.round((PRG[c.id]||0)/5),pC0=c=>gC0(c)*4,gCost=c=>cutP(gC0(c),offW(c)),pCost=c=>cutP(pC0(c),offW(c));
 const VIPT=[0,20,50,100,200,500,1000,2000,5000],vipLv=x=>{let i=0;while(i<8&&x>=VIPT[i+1])i++;return i},myVip=()=>NET.u?vipLv(NET.u.x||0):0,vipB=l=>`<i class="vb" style="--i:${l-1}"></i>`,vipTag=l=>l?`<em class="vt" title="VIP ${l}" aria-label="VIP ${l}">${vipB(l)}</em>`:'',vipK=()=>1+.05*myVip();
 // mã, câu, các mức, có tính theo tướng không
 const QP=[['win','Thắng {n} trận bất kỳ',[2,3,4]],['play','Đánh xong {n} trận bất kỳ',[3,4,5]],['dmg','Gây {n} sát thương',[6e3,1e4,15e3]],['ult','Tung tuyệt kỹ {n} lần',[3,5,7]],['cast','Dùng chiêu {n} lần',[25,40,60]],['chest','Mở {n} rương',[1,2,3]],['rank','Đánh {n} trận đấu hạng',[1,2,3]],['hunt','Hạ {n} kẻ địch khi khám phá',[4,6,9]],['tower','Thắng {n} trận ở Tháp Pentara',[1,2]],['big','Đánh một đòn từ {n} sát thương',[250,320,400]],['clean','Thắng một trận khi còn trên {n}% máu',[40,55,70]],['craft','Ghép {n} mảnh tướng bằng bụi ấn hoặc gem',[1,2]],['up','Lên cấp cho tướng {n} lần',[1,2]],['new','Thắng {n} trận bằng tướng khác nhau',[2,3]]];
