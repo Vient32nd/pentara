@@ -1,0 +1,12 @@
+/* ================= Phím Esc: nhãn nhắc ở mọi màn, một chỗ xử lý chung ================= */
+const ESC={h:'',no:/^(menu|boot|load|auth)$/,
+  // hộp thoại đang mở trên cùng và nút đóng của nó
+  pop(){let r=null;for(const d of $$('[role=dialog]')){if(/^(pkP|trPop|tuI)$/.test(d.id)||!d.getClientRects().length)continue;const L=[...d.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length),b=L.find(b=>b.getAttribute('aria-label')==='Đóng')||L.find(b=>/^(Đóng|Hủy|Huỷ|Để sau|OK|Nhận|Xong)$/i.test(b.textContent.trim()))||(L.length===1?L[0]:null);if(b)r=b}return r},
+  // việc phím Esc sẽ làm ngay lúc này: [nhãn, hàm, khoá]
+  now(){if(G.mode){if(G.phase==='end'||PK.on)return null;if(G.ui&&G.mode!=='train'&&G.mode!=='tut')return['Đóng',null];if(G.pz)return['Chơi tiếp',null];if(G.mode==='rank')return['Đấu hạng không tạm dừng được',()=>this.deny(),1];if(G.mode==='pal')return['Mở menu',null];return[NP.on?'Mở menu':'Tạm dừng',null]}
+    if(PK.on)return null;const b=this.pop();if(b)return['Đóng',()=>b.click()];
+    if(cur==='open')return OP?[OP.done<OP.cards.length?'Mở nhanh':'Quay lại',bkGo]:null;if(cur==='summon')return $('#sBtns').hidden?null:['Về sảnh',bkGo];if(cur==='result')return['Về sảnh',bkGo];
+    if(this.no.test(cur))return null;return cur==='detail'?['Quay lại',()=>go('roster')]:['Về sảnh',()=>go('menu')]},
+  deny(){const e=$('#escH');if(!e)return;if(IN.touch){toast('Đấu hạng không tạm dừng được');return}clearTimeout(this.t);e.classList.add('hot');this.t=setTimeout(()=>e.classList.remove('hot'),2600)},
+  draw(){const e=$('#escH'),a=IN.touch?null:this.now(),k=a?cur+a[0]+(a[2]?1:0)+(a[2]&&!IN.lock&&!IN.free?'c':''):'';if(k===this.h&&!G.mode===this.m)return;this.m=!G.mode;this.h=k;e.hidden=!a;if(!a)return;const q=!G.mode&&!$('#top').hidden&&$('#homeBtn').getBoundingClientRect();if(q&&q.width){e.style.left=q.right+14+'px';e.style.top=q.top+q.height/2+'px';e.style.bottom='auto';e.style.transform='translateY(-50%)'}else e.style.cssText='';e.className=(a[2]?'lk ':'')+(e.classList.contains('hot')?'hot':'');e.innerHTML=a[2]?`<span>${a[0]}${!IN.lock&&!IN.free?', bấm chuột để đánh tiếp':''}</span>`:`<kbd>Esc</kbd><span>${a[0]}</span>`},
+  bind(){const e=document.createElement('div');e.id='escH';e.hidden=true;$('#ui').appendChild(e);addEventListener('keydown',v=>{if(v.code!=='Escape'||v.repeat||KB.w||v.isComposing)return;const a=this.now();if(!a||!a[1])return;v.preventDefault();v.stopImmediatePropagation();if(!a[2])Snd.p('click');a[1]();this.draw()},true);setInterval(()=>this.draw(),160)}};

@@ -907,6 +907,9 @@ body.app [data-dl]{display:none!important}@media(prefers-reduced-motion:reduce){
 
 /* admin: ô tick hiện, ẩn tướng ngay trên thẻ */
 .hck~.tag{top:52px!important}.hck{position:absolute;left:6px;top:6px;z-index:4;display:flex;align-items:center;gap:7px;padding:7px 10px 7px 7px;border-radius:7px;background:#0a1030f2;box-shadow:inset 0 0 0 1px #aab8ff40;font:600 14px/1 var(--disp);color:#dfe5fb;cursor:pointer}.hck i{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:#1c2658;box-shadow:inset 0 0 0 1.5px #8f9fd8}.hck[aria-checked=true] i{background:#ffd978;box-shadow:none}.hck[aria-checked=true] i::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid #1a1430;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}.hck[aria-checked=false]{color:#ff9aa0}.hck:hover{box-shadow:inset 0 0 0 1px #fff}.hck.bz{opacity:.5}.hero.hidn .aw img{filter:grayscale(1) brightness(.45)}
+
+/* nhãn nhắc phím Esc */
+#escH{position:fixed;left:20px;bottom:16px;z-index:30;display:flex;align-items:center;gap:9px;padding:6px 13px 6px 7px;border-radius:8px;background:#0a1030d9;box-shadow:inset 0 0 0 1px #aab8ff33;color:#dfe5fb;font:600 14px/1.2 var(--disp);pointer-events:none!important;transition:background .2s,color .2s}#escH[hidden],.touch #escH{display:none!important}#escH kbd{padding:5px 8px;border-radius:5px;background:#dfe5fb;color:#0a1030;font:700 13px/1 var(--num)}#escH.lk{padding:8px 13px;color:#aeb8dc}#escH.lk.hot{background:#5a1a26f2;color:#fff;box-shadow:inset 0 0 0 1px #ff9a9a80}
 </style>
 
 <section id="result" hidden><div id="resBox"><h1 id="resT" class="gt"></h1><p id="resS"></p><dl id="resD"></dl><ul id="resR"></ul><div class="row"><button class="cta" id="resN">Lên tầng tiếp</button><button class="cta" id="resA">Đấu lại</button><button class="btn" id="resP">Mở rương</button><button class="btn" id="resM">Về sảnh</button></div></div><div id="resArt"></div></section>
