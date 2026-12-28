@@ -4,7 +4,8 @@ const MBF_={circus:['nell umbra dorian vesper jaxon mortimer octavia cornelius j
 const MBF={};for(const m in MBF_){MBF[m]={};MBF_[m].forEach((l,i)=>{for(const h of l.split(' '))if(h)MBF[m][h]=[2,1,-1,-2][i]})}
 // tướng chưa lộ diện: bóng đen trên nền tia sáng, giữa ngực ghi bậc
 let rdN=0;const rdS=(n,o=0)=>{const k=rdN++;return Array.from({length:n},(_,i)=>`<img src="art/sil-${(k+i+o)%5}.webp" alt="" draggable="false" style="--i:${i}">`).join('')};
-const rdX=(tier,sub,n=3,cls='')=>`<span class="rdc n${n} ${cls}"><i class="ry"></i><i class="fl"></i>${rdS(n)}<span class="rt"><b>${tier}</b>${sub?`<small>${sub}</small>`:''}</span><i class="sh"></i></span>`;
+// r: bậc để lấy màu nền và màu chữ, t: chữ giữa ngực
+const rdX=(r,sub,n=3,cls='',t)=>`<span class="rdc n${n} ${cls} r-${r}" style="--bg:url(art/rd-${r}.webp)">${rdS(n)}<span class="rt"><b class="rdt">${t??RAR[r].n}</b>${sub?`<small>${sub}</small>`:''}</span></span>`;
 const MLV={2:['Rất hợp',16],1:['Hợp',8],0:['Bình thường',0],'-1':['Hơi khắc',-6],'-2':['Khắc',-12]};
 const mbL=(h,m)=>m&&MBF[m.id]?MBF[m.id][h]||0:0,mbK=(h,m)=>1+MLV[mbL(h,m)][1]/100;
 // nhãn nhỏ gắn cạnh tướng
@@ -12,6 +13,7 @@ const mbT=(h,m,t)=>{const l=mbL(h,m);return l?`<em class="mb m${l>0?'u':'d'}${ab
 // xếp hạng gợi ý: sức mạnh thật sau khi cộng trừ theo sân, tướng đang có tính cả cấp
 const mbP=(h,m)=>PIX[h]*mbK(h,m)*(S.own[h]?(1+.035*(S.own[h]-1)):1);
 function mbTop(m,own,n){return CHA().filter(c=>own?can(c.id):!can(c.id)&&mbL(c.id,m)>0).sort((a,b)=>own?mbP(b.id,m)-mbP(a.id,m):mbL(b.id,m)-mbL(a.id,m)||PIX[b.id]-PIX[a.id]).slice(0,n)}
+const mbG=[['Khắc sân',-1,'d'],['Bình thường',0,'n'],['Hợp sân',1,'u']],mbCut=(L,m)=>mbG.map(([t,g,c])=>[t,c,L.filter(x=>Math.sign(mbL(x.id,m))===g)]);
 const mbN=m=>!MBF[m.id],mbNT='Sân công bằng: không tướng nào được cộng hay bị trừ sức mạnh.';
 const mbH=(c,k,m,sel,x='')=>`<button type="button" class="mbh r-${c.rar} ${x}" data-${k}="${c.id}" ${k==='mbs'?`aria-pressed="${c.id===sel}"`:''} title="${c.n}">${artZ(c.id,'b')}<b>${c.s}</b>${m&&!mbN(m)?mbT(c.id,m)||'<em class="mb m0">0%</em>':''}</button>`;
 // bảng gợi ý dùng chung cho đấu trường và đấu hạng
