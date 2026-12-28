@@ -34,7 +34,7 @@ const NP={on:0,pc:null,host:0,s:null,
     if(p.host){wire(pc.createDataChannel('s',{ordered:false,maxRetransmits:0}));wire(pc.createDataChannel('e'));await pc.setLocalDescription(await pc.createOffer());await ice();await pc.setRemoteDescription(await get(JSON.stringify(pc.localDescription)))}
     else{pc.ondatachannel=e=>{wire(e.channel);if(e.channel.readyState==='open')e.channel.onopen()};await pc.setRemoteDescription(await get());await pc.setLocalDescription(await pc.createAnswer());await ice();await NET.api('duel',{op:'sig',room:p.room,d:JSON.stringify(pc.localDescription)})}
     if(!await Promise.race([up,wait(max(1000,dead-Date.now())).then(()=>0)]))return 0;this.on=1;
-    const c=CID[S.sel],lv=S.own[S.sel]||1,k=(1+.035*(lv-1))*rkK(S.sel),m=relicMods(S.eq,S.relics);this.put({t:'hi',h:S.sel,lv,max:c.hp*k*(1+(m.hp||0)),pow:k*c.pw,sp:c.sp*(1+(m.sp||0)),mod:m});
+    const c=CID[S.sel],lv=S.own[S.sel]||1,k=1+.035*(lv-1),m=relicMods(S.eq,S.relics);this.put({t:'hi',h:S.sel,lv,max:c.hp*k*(1+(m.hp||0)),pow:k*c.pw,sp:c.sp*(1+(m.sp||0)),mod:m});
     for(let i=0;i<60&&!this.hi;i++)await wait(100);return this.hi&&this.on?1:0},
   put(m){try{this.ce&&this.ce.readyState==='open'&&this.ce.send(JSON.stringify(m))}catch(e){}},
   close(){const pc=this.pc;this.on=0;this.pc=this.cs=this.ce=null;if(pc)try{pc.close()}catch(e){}},

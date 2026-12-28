@@ -6,8 +6,8 @@ const MLV={2:['Rất hợp',16],1:['Hợp',8],0:['Bình thường',0],'-1':['Hơ
 const mbL=(h,m)=>m&&MBF[m.id]?MBF[m.id][h]||0:0,mbK=(h,m)=>1+MLV[mbL(h,m)][1]/100;
 // nhãn nhỏ gắn cạnh tướng
 const mbT=(h,m,t)=>{const l=mbL(h,m);return l?`<em class="mb m${l>0?'u':'d'}${abs(l)}" title="${MLV[l][0]} với ${m.n}: máu và sát thương ${l>0?'+':''}${MLV[l][1]}%">${t?MLV[l][0]+' ':''}${l>0?'+':'−'}${abs(MLV[l][1])}%</em>`:t?'<em class="mb m0">Bình thường</em>':''};
-// xếp hạng gợi ý: sức mạnh thật sau khi cộng trừ theo sân, tướng đang có tính cả cấp và hạng
-const mbP=(h,m)=>PIX[h]*mbK(h,m)*(S.own[h]?(1+.035*(S.own[h]-1))*rkK(h):1);
+// xếp hạng gợi ý: sức mạnh thật sau khi cộng trừ theo sân, tướng đang có tính cả cấp
+const mbP=(h,m)=>PIX[h]*mbK(h,m)*(S.own[h]?(1+.035*(S.own[h]-1)):1);
 function mbTop(m,own,n){return CHA().filter(c=>own?can(c.id):!can(c.id)&&mbL(c.id,m)>0).sort((a,b)=>own?mbP(b.id,m)-mbP(a.id,m):mbL(b.id,m)-mbL(a.id,m)||PIX[b.id]-PIX[a.id]).slice(0,n)}
 const mbN=m=>!MBF[m.id],mbNT='Sân công bằng: không tướng nào được cộng hay bị trừ sức mạnh.';
 const mbH=(c,k,m,sel,x='')=>`<button type="button" class="mbh r-${c.rar} ${x}" data-${k}="${c.id}" ${k==='mbs'?`aria-pressed="${c.id===sel}"`:''} title="${c.n}">${artZ(c.id,'b')}<b>${c.s}</b>${m&&!mbN(m)?mbT(c.id,m)||'<em class="mb m0">0%</em>':''}</button>`;
