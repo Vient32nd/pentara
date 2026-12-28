@@ -189,18 +189,24 @@ def feather(p,d,L,w,ref,mat='plume',edge=None,bend=.0,up=(0,1,0),W=None,n=7,h=.0
 def birdwing(o,k,W,sc=1.,pts=((.0,.0,.0),(.20,.30,.05),(.50,.50,.04),(.86,.46,-.02)),mat='plume',mat2='plume2',gold='gold',np_=11,ns=9,L=.92,armor=True,seed=3,drop=0.):
     """cánh lông vũ ba lớp, k=±1 là phía; hệ trục: x ra ngoài, y lên, z ra sau"""
     r=np.random.default_rng(seed);out=[];X=lambda q:A(o[0]+k*q[0]*sc,o[1]+q[1]*sc,o[2]-q[2]*sc);C=Curve(np.array([X(q) for q in pts],float));Z=A(0,0,1)
+    _pf=lambda t:np.interp(t,[0,.08,.30,.66,.88,.96,1],[.26,.52,.92,1.,.80,.46,.06])
+    def fw(p,d,l,w,m,curl,n,j=0):
+        # phiến rộng, cong lưỡi liềm nhẹ về phía sau, xếp so le để chồng mí
+        s_=nrm(A(d[1],-d[0],0))*k;p=p+Z*(.0022*(j%2));Cv=[p-d*.004,p+d*l*.34-s_*curl*l*.35,p+d*l*.70-s_*curl*l*.18+Z*(-.02*l),p+d*l+s_*curl*l*.45-Z*(.055*l)]
+        return spike(Cv,w,.0024,m,edge=m,n=n,ref=Z,w=W,prof=_pf)
+    np_=int(np_*1.25);ns=int(ns*1.3)
     dirv=lambda a,z=0:nrm(A(k*math.cos(a*D2),math.sin(a*D2),-z))
     # sơ cấp: xoè từ cổ tay ra ngọn
     for i in range(np_):
-        t=i/(np_-1);p=C(np.array([lerp(1.0,.62,t)]))[0];a=lerp(40,-66,t**.92)-drop;l=L*sc*(1-.28*t+.10*math.sin(t*math.pi))*r.uniform(.97,1.03);out.append(feather(p+Z*(.004*t),dirv(a,.05),l,.036*sc*(1.05-.1*t),Z,mat,mat2 if 0 else mat,bend=.10*k*0+.06,W=W,n=9))
+        t=i/(np_-1);p=C(np.array([lerp(1.0,.62,t)]))[0];a=lerp(40,-66,t**.92)-drop;l=L*sc*(1-.28*t+.10*math.sin(t*math.pi))*r.uniform(.97,1.03);out.append(fw(p+Z*(.004*t),dirv(a,.05),l,.052*sc*(1.04-.08*t),mat,.10,11,i))
     # thứ cấp
     for i in range(ns):
-        t=i/(ns-1);p=C(np.array([lerp(.60,.10,t)]))[0];a=lerp(-68,-98,t)-drop;l=L*sc*lerp(.70,.40,t)*r.uniform(.97,1.03);out.append(feather(p+Z*(.006+.003*t),dirv(a,.10),l,.036*sc,Z,mat,mat,bend=.0,W=W,n=8))
+        t=i/(ns-1);p=C(np.array([lerp(.60,.10,t)]))[0];a=lerp(-68,-98,t)-drop;l=L*sc*lerp(.70,.40,t)*r.uniform(.97,1.03);out.append(fw(p+Z*(.006+.003*t),dirv(a,.10),l,.054*sc,mat,.06,9,i))
     # lông phủ hai hàng
     for row,(q0,q1,l0,l1,n,wd,z) in enumerate(((1.0,.06,.42,.24,17,.030,.016),(1.0,.04,.22,.14,20,.024,.026))):
         for i in range(n):
-            t=i/(n-1);p=C(np.array([lerp(q0,q1,t)]))[0];a=lerp(22,-96,t**.8)-drop;l=sc*lerp(l0,l1,t)*r.uniform(.94,1.06);out.append(feather(p+Z*z,dirv(a,.02),l,wd*sc,Z,mat2 if row==0 else mat,None,bend=.0,W=W,n=6));
-            if row==1:out.append(feather(p-Z*.012,dirv(a,.02),l*1.5,wd*sc,Z,mat2,None,W=W,n=5))
+            t=i/(n-1);p=C(np.array([lerp(q0,q1,t)]))[0];a=lerp(22,-96,t**.8)-drop;l=sc*lerp(l0,l1,t)*r.uniform(.94,1.06);out.append(fw(p+Z*z,dirv(a,.02),l,wd*1.38*sc,mat2 if row==0 else mat,.05,7,i));
+            if row==1:out.append(fw(p-Z*.012,dirv(a,.02),l*1.5,wd*1.38*sc,mat2,.05,6,i))
     # xương cánh dát vàng
     if armor:
         V=C(np.linspace(0,1,26));out.append(tube(V+Z*.020,.0155*sc,gold,raw_=True,k=8,taper=lambda t:1-.55*t,w=W))

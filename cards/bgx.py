@@ -159,7 +159,7 @@ def ln(P,w,close=False):
     return f
 def arc_(x,y,r,w,a0=0,a1=TAU,sy=1.):return lambda c:(c.save(),c.translate(x,y),c.scale(1,sy),c.set_line_width(w),c.new_sub_path(),c.arc(0,0,r,a0,a1),c.restore(),c.stroke())
 def rays(b,x,y,n,c,k,R=900,p=6,seed=1):
-    a=np.arctan2(Y-y,X-x);r=np.hypot(X-x,Y-y);g=rg(seed).random(361);b.add((np.interp((a+math.pi)/TAU*360,np.arange(361),cv2.GaussianBlur(g[None].astype(np.float32),(0,0),2.2)[0]).astype(np.float32)-.38).clip(0,1)*2.2*(np.cos(a*n)*.35+.65)*np.exp(-(r/R)**2),c,k)
+    a=np.arctan2(Y-y,X-x);r=np.hypot(X-x,Y-y);g=rg(seed).random(361);b.add((np.interp((a+math.pi)/TAU*360,np.arange(361),np.r_[(q:=cv2.GaussianBlur(np.tile(g[:360],3)[None].astype(np.float32),(0,0),2.2)[0][360:720]),q[:1]]).astype(np.float32)-.38).clip(0,1)*2.2*(np.cos(a*n)*.35+.65)*np.exp(-(r/R)**2),c,k)
 def pillar(b,x,w,top,body,lit,side=1,fl=8):
     m=gb(((np.abs(X-x)<w)&(Y>top)).astype(np.float32),1.2);u=np.clip((X-x)/w,-1,1);b.over(m,body,.96);b.add(m*(.35+.65*np.cos(u*fl*math.pi)**2)*np.clip(.5+.6*u*side,0,1)**2*(1-.5*np.clip((Y-top)/900,0,1)),lit,.9)
     cp=mk(poly([(x-w*1.5,top-34),(x+w*1.5,top-34),(x+w*1.15,top+16),(x-w*1.15,top+16)]));b.over(cp,body,1);b.add(cp*np.clip(.5+.6*u*side,0,1),lit,.7)
@@ -309,4 +309,56 @@ def ondine():  # thuỷ cung dưới vực: tia nắng qua nước, vòm san hô
     for i in range(34):t=i/34*TAU;x,y=420+math.cos(t)*(300+30*math.sin(i*3)),360+math.sin(t)*(210+30*math.cos(i*5));z=11;d=t+math.pi/2;q=(math.cos(d),math.sin(d));m=mk(poly([(x+q[0]*z*1.4,y+q[1]*z*1.4),(x-q[1]*z*.5,y+q[0]*z*.5),(x-q[0]*z*1.2-q[1]*z*.6,y-q[1]*z*1.2+q[0]*z*.6),(x-q[0]*z*1.2+q[1]*z*.6,y-q[1]*z*1.2-q[0]*z*.6),(x+q[1]*z*.5,y-q[0]*z*.5)]));b.neon(m,'#6ae8ff',.30,5)
     for i in range(46):x,y,z=g.uniform(0,840),g.uniform(0,1100),g.uniform(4,20);b.add(mk(arc_(x,y,z,2)),'#c8f8ff',.6)
     fade(b,.4);b.save('ondine')
+def lacviet():  # trời vàng nhạt buổi sớm, núi đá xanh rì dựng đứng, mây luồn chân núi, đàn cò trắng bay ngang
+    b=I('#5a5434','#1a2c20');g=rg(12);n=noise(51,(4,6),6);n2=noise(52,(3,7),6);b.glow(330,300,430,'#ffd880',.55);b.add(np.clip(n-.45,0,1)*2.*np.clip(1-Y/820,0,1),'#fff0c0',.42);b.over(np.clip(n2-.52,0,1)*1.6*np.clip(1-Y/760,0,1),'#4a5a4a',.7);rays(b,330,250,20,'#ffe8b0',.35,1100,seed=4)
+    for q_,(base,hh,col,lit,sd) in enumerate(((830,520,'#3a5a4c','#b8f0a0',21),(950,560,'#1c3c30','#7ad880',28),(1080,330,'#0c2018','#4aa860',34))):
+        r=rg(sd);x=-70
+        while x<860:
+            w=r.uniform(170,290)*(1-.12*q_);c_=abs(x+w/2-420)/420;h=hh*r.uniform(.62,1.)*(.35+.65*min(1,c_*1.25));k=r.uniform(.34,.62);L_=[];R_=[]
+            for t in np.linspace(0,1,40):
+                z=t**.62;q=math.sin(t*9+x)*5*(1-t);z=1-math.sqrt(max(0,1-t**1.7))**.62*.86-.14*(1-t);L_.append((x+w*k*z+q,base-h*t));R_.append((x+w-w*(1-k)*z+q,base-h*t*.985))
+            m=mk(poly([(x-24,H+20)]+L_+R_[::-1]+[(x+w+24,H+20)]));b.over(m,col,1.)
+            xx=(X-x)/w;sh=np.clip(1.15-np.abs(xx-.30)*2.6,0,1)*m;st=cv2.resize(rg(sd+int(x)+99).random((5,90)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC);b.add(sh*np.clip(st*1.5-.45,0,1)*np.clip((base-Y)/h+.12,0,1),lit,.40-.06*q_);b.over(m*np.clip(xx-.55,0,1)*1.6,'#0a1a16',.6)
+            x+=w*r.uniform(.62,.86)
+        f=np.exp(-((Y-base+20)/64.)**2)*(.3+.7*noise(60+q_,(3,10),5));b.over(f,'#c8d4b0' if q_<2 else '#5a7a60',.55-.12*q_)
+    def cran(x,y,z,t,fl,up):
+        c,s_=math.cos(t),math.sin(t);T=lambda P:[(x+fl*z*(px*c-py*s_),y+z*(px*s_+py*c)) for px,py in P];w=-1 if up else .72
+        body=mk(poly(T([(2.15,.02),(1.75,-.09),(1.45,-.12),(.75,-.02),(.45,-.20),(-.3,-.22),(-.95,-.04),(-1.1,.08),(-.3,.20),(.4,.16),(.8,.09),(1.45,.0),(1.75,.03)])));wg=mk(poly(T([(.42,-.12),(.30,.55*w),(-.05,1.25*w),(-.65,1.95*w),(-.95,1.75*w),(-1.05,1.40*w),(-.95,1.0*w),(-.75,.5*w),(-.5,-.05)])));w2=mk(poly(T([(.40,-.12),(.62,.70*w),(.55,1.30*w),(.25,1.75*w),(.05,1.30*w),(-.05,.65*w),(-.15,-.1)])))
+        tip=mk(poly(T([(-.42,1.62*w),(-.65,1.97*w),(-.97,1.75*w),(-1.07,1.38*w),(-.96,.98*w),(-.76,.50*w),(-.66,.72*w),(-.72,1.2*w)])));bk=mk(poly(T([(2.15,.02),(1.72,-.09),(1.45,-.12),(1.40,.01),(1.75,.03)])));lg=mk(poly(T([(-1.0,.0),(-2.0,.10),(-2.0,.15),(-1.0,.10)])));tl=mk(poly(T([(-.8,-.08),(-1.25,.0),(-1.15,.16),(-.7,.12)])))
+        b.over(w2,'#a8b0a4',.95);b.over(lg,'#1a1412',.9);b.over(np.maximum(body,wg),'#f4f2e4',1.);b.over(np.maximum(np.maximum(tip,bk),tl),'#14140f',.95)
+    for x,y,z,t,fl,up in((150,250,48,-.12,1,1),(96,470,34,.06,1,0),(236,560,27,-.05,1,1),(700,210,40,-.10,-1,0),(772,420,46,.05,-1,1),(640,520,24,-.08,-1,1),(60,690,30,-.1,1,1),(790,660,30,.0,-1,0)):cran(x,y,z,t,fl,up)
+    motes(b,90,3,'#fff0c0');b.save('lacviet')
+def auco():  # hoàng hôn đỏ trên biển núi đá vôi, mặt trống đồng khổng lồ mọc như mặt trời, đàn chim Lạc bay vòng
+    b=I('#0c3a44','#04121c');g=rg(18);cx,cy,R=420,400,372;n=noise(21,(7,9),5)
+    b.glow(cx,cy,520,'#ffb040',.55);b.add(np.clip(n-.42,0,1)*2.*np.clip(1-np.abs(Y-420)/620,0,1),'#1a8a7a',.55);rays(b,cx,cy,28,'#ffb060',.5,1000,seed=8)
+    eg=1/(1+np.exp((np.hypot((X-cx)/(1-.10*(Y-cy)/R*-1),(Y-cy)*.80)-R*.80)/3.));b.add(eg*(.35+.65*np.clip(1-(Y-cy+300)/760,0,1))*(.8+.4*noise(77,(5,7),5)),'#ffd890',.42);b.neon(np.clip(eg-np.roll(np.roll(eg,5,0),0,1),0,1),'#ffd070',.25,6)
+    for j in range(5):
+        x,y=cx+g.uniform(-190,190),cy-R*.55+g.uniform(-60,60);P=[(x,y)]
+        for t in range(9):x+=g.uniform(-34,34);y+=g.uniform(26,46);P.append((x,y))
+        def ln(c,P=P):c.set_line_width(3.2);c.move_to(*P[0]);[c.line_to(*q) for q in P[1:]];c.stroke()
+        b.neon(mk(ln),'#ffe8a0',.20,6)
+    def bird(x,y,z,t,fl=1):
+        c,s_=math.cos(t),math.sin(t);T=lambda P:[(x+z*(px*c-fl*py*s_),y+z*(px*s_+fl*py*c)) for px,py in P]
+        m=mk(poly(T([(1.9,.10),(.95,-.08),(.70,-.20),(.05,-.52),(-.45,-.55),(.35,-.18),(-.1,-.20),(-.55,-1.45),(-1.05,-1.75),(-.75,-.30),(-1.9,-.16),(-2.5,.12),(-1.6,.10),(-.6,.12),(-.95,.75),(-.65,.95),(.15,.18),(.75,.12)])));return m
+    # núi đá vôi ba lớp, sương giữa các lớp
+    for q_,(base,hh,col,lit,sd) in enumerate(((800,250,'#14504e','#7af0d0',3),(900,300,'#0a2e34','#3ad0b0',5),(1010,330,'#041418','#1a9a88',9))):
+        r=rg(sd);P=[(-20,H+20)];x=-20
+        while x<880:
+            w=r.uniform(60,130);h=hh*r.uniform(.35,1.)*(.45+.55*min(1,abs(x+w/2-420)/260));
+            for t in np.linspace(0,1,12):P.append((x+w*t,base-h*math.sin(math.pi*t)**.42+r.uniform(-4,4)))
+            x+=w*.82
+        P.append((880,H+20));m=mk(poly(P));b.over(m,col,1.);b.add(np.clip(m-np.roll(m,5,0),0,1),lit,.55);b.add(np.exp(-((Y-base-20)/70.)**2)*(.35+.65*noise(30+q_,(4,9),4)),'#6af0d8',.12)
+    for i in range(15):
+        x,y,z=g.uniform(20,820),g.uniform(60,820),g.uniform(9,24);m=bird(x,y,z,g.uniform(-.5,.3) if x<420 else g.uniform(-.3,.5)+math.pi,1 if x<420 else -1);b.over(m,'#04161a',.95);b.add(np.clip(m-gb(m,3),0,1),'#ffc86a',.8)
+    motes(b,120,3,'#ffe0a0');b.save('auco')
+def thessaly():  # điện ngai đổ nát dưới nhật thực đỏ, cửa vòm nhọn, lông vũ đen đỏ rơi
+    b=I('#2a060e','#080104');g=rg(31);cx,cy=420,360;n=noise(41,(6,8),5);b.glow(cx,cy,560,'#c0101e',.85);b.add(np.clip(n-.45,0,1)*2.*np.clip(1-np.abs(Y-360)/640,0,1),'#a00c18',.8);rays(b,cx,cy,22,'#ff5a4a',.8,1100,seed=12)
+    d=np.hypot(X-cx,Y-cy);b.add(np.exp(-np.abs(d-262)/7.)+.5*np.exp(-np.abs(d-262)/34.)*(d>255),'#ff6a4a',1.3);b.over(1/(1+np.exp((d-254)/2.)),'#0a0205',.93)
+    b.add(np.exp(-((X-560)**2+(Y-170)**2)/2600.),'#ffe0c8',1.4)
+    for i in range(4):arch(b,cx,1080,215+i*62,480+i*40,'#ff3a40',.26,7-i)
+    for x,w,t in((52,46,150),(788,46,150),(164,26,330),(676,26,330)):pillar(b,x,w,t,'#0c0306','#d02030',1 if x<420 else -1)
+    for i in range(46):
+        x,y,z,a=g.uniform(0,840),g.uniform(20,1060),g.uniform(14,46),g.uniform(0,TAU);c,s_=math.cos(a),math.sin(a);P=[(px*c-py*s_,px*s_+py*c) for px,py in((0,-1),(.17,-.55),(.21,0),(.13,.55),(0,.95),(-.13,.55),(-.20,0),(-.14,-.6))]
+        m=mk(poly([(x+z*p[0],y+z*p[1]) for p in P]));b.over(m,'#0a0205' if i%2 else '#8a0c18',.95);b.add(np.clip(m-gb(m,2.4),0,1),'#ff5a4a',.7)
+    b.add(np.exp(-((Y-1040)/120.)**2)*(.4+.6*noise(44,(4,9),4)),'#c01020',.5);motes(b,110,7,'#ff8a6a');b.save('thessaly')
 for f in sys.argv[1:] or['evander','caelan','orion','bodhi']:globals()[f]()

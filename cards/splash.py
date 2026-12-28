@@ -18,6 +18,7 @@ def mood(i,extra=None):
     if i in('theron','paradox','auren','helianthe','erebus','lumen'):o['bgx']*=.8;o['fx']=min(1.,o['fx']*1.15)
     if i=='alaric':o.update(bgx=.78,bgs=1.,bgt=None,bgk=0,bgb=1.2,glow=.05,ray=0,fog=0,vig=.55,emb=18,sat=1.02,con=1.10,paint=.7)
     if i in('evander','caelan','orion','bodhi'):o.update(bgx=dict(evander=.42,caelan=.42,orion=.36,bodhi=.34)[i],bgs=1.05,bgt=None,bgk=0,bgb=2.2,glow=.12,ray=.05,fog=.05,vig=.8,emb=26,sat=1.06,con=1.12,paint=.6)
+    if i in('lacviet','auco','thessaly'):o.update(bgx=dict(lacviet=.62,auco=.46,thessaly=.55)[i],bgs=1.05,bgt=None,bgk=0,bgb=1.6,glow=.10,ray=.04,fog=.04,vig=.75,emb=26,sat=1.06,con=1.10,paint=.6)
     o.update(TH.get(i.split('/')[0],{}).get('mood',{}));o.update(extra or {});return o
 V2=set('theron paradox auren helianthe erebus lumen alaric bram wren hugo ivy dorian odile zephyra caspian isadora leopold vivienne alistair lucinda ragnar eleanora cornelius brynhild malachai ondine rowan bastian juno nerissa regina vesta edmund ravenna archer silvan lorelei marisol ezra jaxon brannoc ambrose kane cassian astoria cordelia lucan odette maren celestine gideon sabine cyrus scarlett dunmore ethan cerberus medusa wukong isolde yama'.split())
 def grade(x):
