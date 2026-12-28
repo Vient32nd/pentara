@@ -22,5 +22,3 @@ const mbHero=h=>{const g=s=>MAPS.filter(m=>mbL(h,m)*s>0).sort((a,b)=>abs(mbL(h,b
 // cộng trừ thật vào chỉ số khi vào trận
 const mbFit=(f,m)=>{const k=mbK(f.ch.id,m);f.mb=mbL(f.ch.id,m);f.max*=k;f.hp=f.max;f.pow*=k};
 function mbClick(e){const b=e.target.closest('button');if(!b)return false;const d=b.dataset;if(d.mba){Snd.p('open');mbAll(d.mba,d.mbr);return true}if(d.x){$('#mbP').hidden=true;Snd.p('click');return true}if(d.mbd){$('#mbP').hidden=true;Snd.p('click');sSel='b';go('detail',d.mbd);return true}return false}
-/* sân đấu hạng đổi mỗi 20 phút, ai cũng thấy giống nhau nên chọn tướng trước được */
-const RKT=12e5,rkSlot=(t=Date.now())=>floor(t/RKT),rkMap=s=>((s*7+3)%MAPS.length+MAPS.length)%MAPS.length,rkLeft=()=>Math.ceil((RKT-Date.now()%RKT)/6e4);
