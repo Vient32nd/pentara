@@ -12,7 +12,7 @@ const LIVE={d:{hide:[],ev:[],off:{ch:0,pt:0},pass:null,t:[],lv:25},
   load(){if(!NET.on)return this.p=Promise.resolve();return this.p=NET.api('live',null,{ms:8000}).then(j=>{this.t=Date.now();this.apply(j)})},
   poll(){if(!NET.on||G.mode||document.hidden||Date.now()-(this.t||0)<18e4)return;this.load().then(()=>{if(G.mode)return;if(cur==='menu')drawMenu();else if(cur==='roster')drawRoster();else if(cur==='packs')drawPacks()})},
   async post(b){const j=await NET.api('live',b,{ms:40000});if(j.e){Snd.p('nope');toast(nerr(j));return null}this.apply(j);return j},
-  async hide(id){const j=await this.post({op:'hide',h:id,on:HID.has(id)?0:1});if(!j)return;Snd.p('craft');toast(HID.has(id)?`Đã ẩn ${CID[id].n} với cả máy chủ`:`${CID[id].n} đã hiện lại với cả máy chủ`,'#ffd070');if(cur==='detail')drawDetail()}};
+  async hide(id){if(this.hz)return;this.hz=1;const el=document.querySelector(`[data-hck="${id}"]`);el&&el.classList.add('bz');const j=await this.post({op:'hide',h:id,on:HID.has(id)?0:1});this.hz=0;el&&el.classList.remove('bz');if(!j)return;Snd.p('craft');if(cur==='roster'){const p=$('#roster'),y=p.scrollTop;drawRoster();p.scrollTop=y}toast(HID.has(id)?`Đã ẩn ${CID[id].n} với cả máy chủ`:`${CID[id].n} đã hiện lại với cả máy chủ`,'#ffd070');if(cur==='detail')drawDetail()}};
 /* ---- sự kiện: bật lên khi vào game ---- */
 const EVK='pentara-ev',EVP={i:0,L:[],
   seen(){try{return JSON.parse(localStorage.getItem(EVK))||{}}catch(e){return{}}},

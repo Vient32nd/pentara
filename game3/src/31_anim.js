@@ -203,6 +203,7 @@ function anim(J,dt,s){J.t+=dt;if(J.U.ri)splitUpd(J);const t=J.t,P=J.p.v?J.p:anim
     else if(n==='weapon'&&N.local&&!N.anim)g.quaternion.copy(o.q0).multiply(eq(_q1,v[45]*(1-mR),v[46]*(1-mR),v[47]*(1-mR)));
     else if(N.anim==='pend'){const q=N.parent.slice(-1);_q2.copy(_qc).multiply(J['sh'+q].quaternion).multiply(J['el'+q].quaternion).multiply(J['ha'+q].quaternion).invert();o.pw=(o.pw||0)+((P.dx*V_*.10)-(o.pw||0))*E(3);eq(_q3,sin(t*1.7+1)*.08-V_*.045*P.dz-P.act*.10,N.ry||0,sin(t*(N.sp||2.7))*(N.am||.3)*(1+P.act*.6)+o.pw);g.quaternion.copy(_q2).multiply(_q3)}
     else if(N.anim==='spin')g.quaternion.copy(o.q0).multiply(eq(_q1,0,0,t*N.sp*(1+v[43]*1.5)));
+    else if(o.W)wingUpd(J,o,N,s,P,v,t,dt,hov);
     else if(N.anim==='flap'){const w=sin(t*(s.ground?1.9:8.5)+(s.ground?0:0))*(s.ground?.07:.34)+(v[42]-.55)*.5+(s.ground?0:.25);g.quaternion.copy(o.q0).multiply(eq(_q1,0,N.side*w,N.side*(w*.35)))}
     else if(N.anim==='tail'){const i=N.i||0;g.quaternion.copy(o.q0).multiply(eq(_q1,sin(t*1.5+i*.75)*.07-V_*.035*P.dz-v[43]*.12,sin(t*1.1+i*1.3)*.10+P.sx*.5,sin(t*1.3+i)*.05))}
     // tay phụ: mỗi tay một nhịp, vung ra khi tung chiêu; đầu phụ: ngó nghiêng lệch pha; hàm há khi ra đòn; vành xoay quanh trục riêng; đuôi rắn, chân nhện
