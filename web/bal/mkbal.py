@@ -32,6 +32,9 @@ for r,L in by.items():
     for i in L:
         f=(PI[i]-T[r]+W[r])/(2*W[r]);PR[i]=max(lo,min(hi,round((lo+(hi-lo)*f)/q)*q))
 PR.pop('leoric',None)
+# Siêu tối thượng: giá trải từ 850k tới 1,65 triệu; bốn con đầu bảng mạnh hơn hẳn phần còn lại
+for i,(p,t) in dict(valen=(16500,1.10),balgor=(15500,1.08),ozrath=(15000,1.06),kestra=(13000,.98),caelan=(12000,.93),bodhi=(11000,.88),erebus=(10500,.84),helianthe=(9500,.78),lumen=(9000,.74),alaric=(8500,.72)).items():
+    k=math.exp(max(0,t-PI[i])/2);a,b=B[i];B[i]=(round(a*k,3),round(b*k,3));PI[i]=t;PR[i]=p
 json.dump(dict(B=B,PI=PI,PR=PR),open('/tmp/bal.json','w'))
 if __name__=='__main__':
     for r in by:print(r,[(i,B[i],round(PI[i],2),PR.get(i)) for i in by[r]][:50] if r in('EX','SX','GX') else r)

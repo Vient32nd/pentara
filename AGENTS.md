@@ -47,5 +47,5 @@ Bản dự phòng: chủ dự án nhắn đúng một chữ "backup" thì khôi 
 
 ## Giá và cân bằng
 - `lib/price.js` (máy chủ) và bảng `BL2`, `PIX`, `PRG` trong `60_chars.js` sinh ra từ cùng một chỗ: `web/bal/mkbal.py` rồi `web/balput.py`. Đừng sửa tay một bên.
-- 1 gem = 100đ = 4 bụi ấn = 12 vàng. Tối thượng 4.000 đến 5.000 gem, Siêu tối thượng 8.000 đến 10.000 gem.
+- 1 gem = 100đ = 4 bụi ấn = 12 vàng. Tối thượng 4.000 đến 5.000 gem, Siêu tối thượng 8.500 đến 16.500 gem.
 - Quầy tướng, mã quà, hỗ trợ, tướng chơi thử: `77b_more.js`, `lib/code.js`, `lib/sup.js`. Kiểm bằng `web/ecotest2.mjs`.
