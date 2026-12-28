@@ -34,15 +34,21 @@ dust=np.zeros((H,W),np.float32)
 for _ in range(90):cv2.circle(dust,(int(R.randint(W)),int(R.randint(H))),int(R.choice([1,1,1,2,3])),float(R.uniform(.2,1)),-1,cv2.LINE_AA)
 dust=cv2.GaussianBlur(dust,(0,0),1.1)
 key=g(cx,cy,215,270);wide=g(cx,cy+60,430,560)
-C=dict(N=('#6f8cff','#141c4e'),R=('#4aa8ff','#0c2350'),SR=('#c063ff','#260f4c'),SSR=('#ffb02e','#3a1a08'),UR=('#ff4060','#3c0816'),EX=('#8fdcff','#0c2f4c'),SX=('#a86cff','#1c0c4c'),GX=('#ffd98a','#33200c'))
+# đúng màu bậc: bậc thường một màu, ba bậc cao dùng dải màu chuyển như chữ trong game
+C=dict(N='#6f8cff',C='#b8ad98',R='#46a6ff',SR='#c063ff',SSR='#ffb52e',UR='#ff3f62',EX='#93dcf5 #cfeeff@.26 #f3a6e2@.5 #f8dc92@.74 #8aecc6',SX='#7b3dff #c79aff@.22 #e2c8ff@.38 #a24bff@.6 #ff8af0@.78 #7b3dff',GX='#ff8a5a #ffe08a@.22 #fff2cc@.42 #8adaff@.6 #c09aff@.78 #ffe6a8')
+def field(t):
+    P=[p.split('@') for p in t.split()];n=len(P);X=[float(p[1]) if len(p)>1 else (0 if i==0 else 1) for i,p in enumerate(P)];K=np.array([hx(p[0]) for p in P])
+    u=np.clip(((xx/W-.5)*.80+(yy/H-.42)*.62)+.5+(sm2-.5)*.10,0,1);return np.stack([np.interp(u,X,K[:,q]) for q in range(3)],-1).astype(np.float32)
 hx=lambda h:np.array([int(h[i:i+2],16)/255 for i in(1,3,5)],np.float32)
 vig=np.clip(1.08-.62*((xx-cx)/(W*.62))**2-.5*((yy-H*.42)/(H*.66))**2,.12,1)
-for k,(a,b) in C.items():
-    a,b=hx(a),hx(b);o=np.zeros((H,W,3),np.float32)
-    L=lambda m,col,t:np.add(o,(m*t)[...,None]*col,out=o)
-    L(.45+.75*sm2,b,.85);L(wide*(.55+.6*sm),a,.34);L(key*(.72+.42*sm),a,.78);L(g(cx,cy,120,165),a*.45+.55,.42);L(ray,a*.6+.4,.42);L(rg,a*.55+.45,.52);L(fl,a*.6+.4,.6);L(dust,a*.4+.6,.6)
-    o*=vig[...,None];o=1-np.exp(-1.35*o)
-    Image.fromarray((np.clip(o,0,1)*255).astype(np.uint8)).save(A+f'rd-{k}.webp',quality=80)
+for k,t in C.items():
+    a=field(t);m=a.max(-1,keepdims=True);sat=np.clip(m-(m-a)*1.18,0,1);b=sat**1.7*.30;o=np.zeros((H,W,3),np.float32)
+    def L(m_,col,t_):
+        global o;o=o+(m_*t_)[...,None]*col
+    L(.55+.7*sm2,b,.9);L(wide*(.6+.55*sm),sat,.42);L(key*(.72+.42*sm),sat,.95);L(g(cx,cy,110,150),a*.6+.4,.32);L(ray,a*.7+.3,.42);L(rg,a*.6+.4,.5);L(fl,a*.7+.3,.6);L(dust,a*.5+.5,.6)
+    o*=vig[...,None];pk=o.max(-1,keepdims=True);o=o*((1-np.exp(-(1.7 if k in("EX","SX","GX") else 1.3)*pk))/np.maximum(pk,1e-4)) # nén sáng mà không bạc màu
+    Image.fromarray((np.clip(o,0,1)*255).astype(np.uint8)).save(A+f'rd-{k}.webp',quality=82)
+if len(__import__('sys').argv)>1:raise SystemExit
 # bóng: cắt sát người, đặt giữa khung 2:3 cao 90%
 import glob,os
 for f in glob.glob(A+'sil-*'):os.remove(f)
