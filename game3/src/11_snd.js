@@ -18,11 +18,11 @@ const Snd={ctx:null,buf:{},pack:{},last:{},li:{},pn:0,ds:0,n:0,
       // hồi âm đấu trường: thưa dần, tối dần
       const L=c.sampleRate*1.7|0,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);let z=0;for(let i=0;i<L;i++){const t=i/L,a=.75-.62*t;z+=(random()*2-1-z)*a*a;d[i]=i<900?0:z*(1-t)**3.4*Math.exp(-t*2.2)}}
       this.rv=c.createConvolver();this.rv.buffer=ir;this.rv.connect(G_(1.6,glue));this.wet=G_(1,this.rv);
-      this.vol();for(const k of['ui','fx1','fx2','fx3','voice'])this.load(k);Music.set(Music.mode,1);
+      this.vol();(async()=>{for(const k of['ui','fx1','voice','fx2','fx3'])PHN?await this.load(k):this.load(k)})();Music.set(Music.mode,1);
       document.addEventListener('visibilitychange',()=>{document.hidden?c.suspend():c.resume()})}catch(e){this.ctx=null}},
   vol(){if(!this.ctx)return;const v=S.set.vol,m=S.set.mus,t=this.ctx.currentTime;this.g.gain.setTargetAtTime(v*.8,t,.03);this.vo.gain.setTargetAtTime(v*.85,t,.03);this.am.gain.setTargetAtTime(v*.8,t,.03);this.m.gain.setTargetAtTime(m*m*1.8+m*.37,t,.03)},
   // tải trước dạng chữ, giải mã dần để không giật khung hình
-  get(n){return this.pack[n]||(this.pack[n]=(async()=>{for(let k=0;;k++)try{return await jget(`snd/${n}.json`)}catch(e){if(k>1){delete this.pack[n];return null}await wait(800*(k+1))}})())},
+  get(n){return this.pack[n]||(this.pack[n]=(async()=>{if(n!=='ui')await calm(G.mode?1500:12e3);for(let k=0;;k++)try{return await jget(`snd/${n}.json`)}catch(e){if(k>1){delete this.pack[n];return null}await wait(800*(k+1))}})())},
   dec(s){return new Promise((ok,no)=>{const p=this.ctx.decodeAudioData(b64(s).buffer,ok,no);p&&p.catch&&p.catch(()=>{})})},
   async load(n){const o=await this.get(n);if(!o||!this.ctx)return;for(const k in o){try{this.buf[k]=await this.dec(o[k])}catch(e){}o[k]=null}},
   p(k,v=1,o={}){const pn=this.pn,ds=this.ds;this.pn=this.ds=0;const c=this.ctx;if(!c||c.state!=='running'||S.set.vol<.01||this.n>34)return;const now=c.currentTime,q0=this.sel(k,v,now);if(!q0)return;const b=this.buf[q0.n];if(!b)return;v=q0.v;

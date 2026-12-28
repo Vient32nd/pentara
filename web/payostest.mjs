@@ -1,0 +1,19 @@
+process.env.PENTARA_FAKE='1';const A='/home/claude/pentara/api/',M={};for(const n of['auth','save','shop','pay'])M[n]=await import(A+n+'.js');const{ADMIN}=await import('/home/claude/pentara/lib/admin.js');const{hash}=await import('/home/claude/pentara/lib/core.js');const{poSign,codeNum}=await import('/home/claude/pentara/lib/shop.js');ADMIN.p=hash('quantri-thu');
+const K='k'.repeat(40),AK='a'.repeat(36);let last,hook=1,paid=0;const rf=globalThis.fetch;globalThis.fetch=async(u,o={})=>{u=String(u);if(!u.includes('api-merchant.payos.vn'))return rf(u,o);const b=o.body&&JSON.parse(o.body),R=x=>new Response(JSON.stringify(x));
+ if(u.endsWith('/confirm-webhook')){last={hook:b.webhookUrl};return R(hook?{code:'00',data:{}}:{code:'20',desc:'Webhook url invalid'})}
+ if(o.method==='POST'){const{amount,cancelUrl,description,orderCode,returnUrl,signature}=b;const ok=poSign({amount,cancelUrl,description,orderCode,returnUrl},K)===signature&&o.headers['x-api-key']===AK;last=b;return R(ok?{code:'00',data:{qrCode:'000201QR',description,bin:'970452',accountNumber:'V123',accountName:'NGUYEN VAN A'}}:{code:'201',desc:'signature'})}
+ return R({code:'00',data:{status:paid?'PAID':'PENDING',amountPaid:paid}})};
+const call=async(n,m,b,t)=>{const r=await M[n.split('?')[0]][m](new Request('http://localhost:4173/api/'+n,{method:m,headers:{host:'localhost:4173','content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:m==='GET'?undefined:JSON.stringify(b)}));return[r.status,await r.json()]};
+let ok=0,bad=0;const T=(n,c,x)=>{if(c)ok++;else{bad++;console.log('SAI',n,JSON.stringify(x)?.slice(0,300))}};
+let r=await call('auth','POST',{mode:'up',name:'Người Mua',pass:'matkhau1'});const t=r[1].token;r=await call('auth','POST',{mode:'in',name:'admin',pass:'quantri-thu'});const ad=r[1].token;
+r=await call('shop','POST',{op:'po',k:{c:'c'.repeat(36),a:AK,k:K}},t);T('người thường không nối được',r[0]===403,r);
+r=await call('shop','POST',{op:'po',k:{c:'ngắn',a:AK,k:K}},ad);T('khóa sai dạng',r[1].e==='pokey',r);
+hook=0;r=await call('shop','POST',{op:'po',k:{c:'c'.repeat(36),a:AK,k:K}},ad);T('báo lỗi nối',r[1].payc.po===1&&r[1].payc.wh===0&&r[1].payc.poe,r);hook=1;r=await call('shop','POST',{op:'po'},ad);T('nối xong',r[1].payc.wh===1&&last.hook.endsWith('/api/pay'),r);
+r=await call('shop','POST',{op:'pay',pay:{on:1,bank:'TPB',acc:'',name:''}},ad);T('mở cửa nạp, không cần số tài khoản',r[1].payc.on===1&&r[1].payc.po===1,r);const s=JSON.stringify(r)+JSON.stringify(await call('shop','POST',{op:'adm'},ad));T('không lộ khóa',!s.includes(K)&&!s.includes(AK),0);
+r=await call('shop','GET',0,t);T('cửa nạp mở',r[1].pay===1,r);
+r=await call('shop','POST',{op:'order',id:'g1',v:10000},t);const c=r[1].c;T('tạo đơn',r[1].qr==='000201QR'&&r[1].bank==='KienlongBank'&&last.description.length<=9,r);
+const W=(d,k=K)=>call('pay','POST',{code:'00',success:true,data:d,signature:poSign(d,k)}),D=(a,n=codeNum(c))=>({orderCode:n,amount:a,description:'x',code:'00',desc:'Thành công',counterAccountName:null});
+r=await W(D(3000,123));T('tin thử của payOS',r[0]===200,r);r=await W(D(10000),'sai');T('chữ ký sai',r[0]===401,r);r=await W(D(4000));r=await call('shop?o='+c,'GET',0,t);T('thiếu tiền chưa cộng',r[1].s==='wait',r);
+r=await W(D(10000));T('đủ tiền',r[0]===200,r);r=await call('shop?o='+c,'GET',0,t);const g=r[1].g;T('đã cộng',r[1].s==='paid',r);await W(D(10000));const r2=await call('save','GET',0,t);T('báo lại không cộng thêm',r2[1].g===g&&g===100,[r2[1].g,g]);
+r=await call('shop','POST',{op:'order',id:'g1',v:10000},t);const c2=r[1].c,N=Date.now;paid=10000;Date.now=()=>N()+20e3;for(let i=0;i<40;i++){r=await call('shop?o='+c2,'GET',0,t);if(r[1].s==='paid')break}T('tin lạc vẫn tự cộng',r[1].s==='paid',r);
+r=await call('shop','POST',{op:'po',off:1},ad);T('gỡ',r[1].payc.po===0,r);console.log('đúng',ok,'sai',bad);process.exit()

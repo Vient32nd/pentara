@@ -43,7 +43,7 @@ def fv(p):
     return q.hexdigest()[:8]
 FVM={}
 def fvm(d,ext):
-    if d not in FVM:FVM[d]={f[:-len(ext)]:hashlib.sha1(open(P+d+'/'+f,'rb').read()).hexdigest()[:6] for f in sorted(os.listdir(P+d)) if f.endswith(ext) and (d!='art' or re.search(r'-[spb]\.webp$',f))}
+    if d not in FVM:FVM[d]={f[:-len(ext)]:hashlib.sha1(open(P+d+'/'+f,'rb').read()).hexdigest()[:6] for f in sorted(os.listdir(P+d)) if f.endswith(ext) and (d!='art' or re.search(r'-[spbt]\.webp$',f))}
     return FVM[d]
 def each(t):
     # mẫu có biến: mỗi tệp một phiên bản riêng, thêm tướng mới không bắt tải lại tướng cũ
@@ -53,7 +53,7 @@ def each(t):
     def c(m):U.add(m[1]);return '%s/${%s}.bin?v=${FV.%s[%s]||0}`'%(m[1],m[2],m[1],m[2])
     t=re.sub(r"art/\$\{([^{}`]+)\}-\$\{([^{}`]+)\}\.webp(?=\"[^`]*`)",lambda m:a(m)[:-1],t)
     t=re.sub(r"art/\$\{([^{}`]+)\}-\$\{([^{}`]+)\}\.webp`",a,t)
-    t=re.sub(r'art/\$\{([^{}`]+)\}-([spb])\.webp',b,t);t=re.sub(r'(hero|kit|snd)/\$\{([^{}`]+)\}\.json`',c,t)
+    t=re.sub(r'art/\$\{([^{}`]+)\}-([spbt])\.webp',b,t);t=re.sub(r'(hero|kit|snd)/\$\{([^{}`]+)\}\.json`',c,t)
     return 'const FV='+json.dumps({d:fvm(d,'.webp' if d=='art' else '.bin') for d in sorted(U)},separators=(',',':'))+';\n'+t
 def ver(t):
     t=t.replace("art/${id}-${z?'p':p}.webp`","art/${id}-${z?'p':p}.webp?v="+fv('art/${')+"`").replace("art/${id}-${z?'p':p}.webp\"","art/${id}-${z?'p':p}.webp?v="+fv('art/${')+"\"")

@@ -83,7 +83,11 @@ const EXH=id=>({drake:['dragon'],blaise:['dragon'],jaxon:['dragon'],ondine:['dra
 // giữ tối đa vài tướng trong bộ nhớ, tướng lâu không dùng thì nhả ra
 const HLRU=[],heroUse=id=>{const i=HLRU.indexOf(id);if(i>=0)HLRU.splice(i,1);HLRU.push(id)};
 function trimHeroes(keep=[],most=8){for(let i=0;i<HLRU.length&&HLRU.length>most;){const id=HLRU[i];if(keep.includes(id)||!HRO[id]){i++;continue}HLRU.splice(i,1);const H=HRO[id];delete HRO[id];delete hroP[id];for(const k in H.M)for(const q of H.M[k]){const a=AGEO.get(q.g);if(a)a.dispose();AGEO.delete(q.g);q.g.dispose()}for(const k in H.T)if(k!=='hair_n'&&H.T[k].dispose)H.T[k].dispose()}}
-function loadHero(id){heroUse(id);return hroP[id]||(hroP[id]=(async()=>{await meshDec();const get=async n=>{for(let k=0;;k++)try{return await jget(`hero/${n}.json`)}catch(e){if(k>1)throw e;await wait(500*(k+1))}};
+// mỗi mô hình chỉ có một lượt tải; ai cần cũng dùng chung lượt đó
+const HG={},HN={hair_n:1};function hget(id){return HG[id]||(HG[id]=(o=>{o.ac=new AbortController();NQ.n++;o.p=jget(`hero/${id}.json`,{sig:o.ac.signal,on:k=>{o.k=k;hwP(id,k)}}).finally(()=>{NQ.n--});o.p.catch(()=>{if(HG[id]===o)delete HG[id]});return o})({k:0}))}
+// đổi sang tướng khác thì bỏ lượt tải dở của tướng cũ, trừ khi trận đấu đang cần
+function hdrop(keep){for(const k in HG)if(!HN[k]&&!keep.includes(k))HG[k].ac.abort()}
+function loadHero(id,lob){heroUse(id);if(!lob)HN[id]=1;return hroP[id]||(hroP[id]=(async()=>{await meshDec();const get=async n=>{for(let k=0;;k++){const q=hget(n);try{const o=await q.p;delete HG[n];delete HN[n];return o}catch(e){if(k>1||q.ac.signal.aborted)throw e;}await wait(500*(k+1))}};
   if(!hairN)hairN=get('hair_n').then(q=>heroTex(q.d,'x_n.'));const[o,hn]=await Promise.all([get(id),hairN]);const T={hair_n:hn};const[g]=await Promise.all([heroGL.parseAsync(b64(o.glb).buffer,''),...Object.entries(o.tex).map(async([k,v])=>T[k]=await heroTex(v,k))]);
   const M={};g.scene.updateMatrixWorld(true);g.scene.traverse(q=>{if(!q.isMesh)return;let n=q;while(n.parent&&n.parent!==g.scene)n=n.parent;const G=q.geometry;G.userData.keep=1;(M[n.name]=M[n.name]||[]).push({g:G,mat:q.material.name,mw:q.matrixWorld.clone(),morph:q.morphTargetDictionary})});delete o.glb;delete o.tex;return HRO[id]={...o,T,M}})().catch(e=>{delete hroP[id];hairN=null;throw e}))}
 
