@@ -23,7 +23,7 @@ export const POST = wrap(async (req) => {
     const room = 250 + (t - me.f) / 1000 * 60; // chờ càng lâu thì chấp nhận lệch hạng càng nhiều
     const f = Object.entries(q).filter(([k, x]) => k !== o.i && Math.abs(x.rp - r.rp) <= room).sort((x, y) => Math.abs(x[1].rp - r.rp) - Math.abs(y[1].rp - r.rp))[0];
     if (f) {
-      const id = R(), mp = Math.floor(t / 12e5) * 7 + 3, a = { room: id, host: 1, foe: { n: f[1].n, rp: f[1].rp }, mp, t, k: ticket(o.i, f[1].rp) };
+      const id = R(), mp = Math.floor(Math.random() * 1e6), a = { room: id, host: 1, foe: { n: f[1].n, rp: f[1].rp }, mp, t, k: ticket(o.i, f[1].rp) };
       delete q[f[0]]; delete q[o.i];
       await Promise.all([mem.set('q', q), mem.set('p:' + f[0], { room: id, host: 0, foe: { n: u.n, rp: r.rp }, mp, t, k: ticket(f[0], r.rp) }), mem.set('p:' + o.i, a)]);
       return json({ pair: a });
