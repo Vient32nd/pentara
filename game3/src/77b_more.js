@@ -26,7 +26,7 @@ const CDE={open(){if(!NET.u){toast(NET.on?'Bạn đăng nhập rồi nhập mã 
 const SUP={n:0,m:[],L:[],i:null,
   tm:t=>new Date(t).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
   bub(m,me){return m.length?m.map(q=>`<li class="${!!q.a===me?'me':''}"><p>${esc(q.x).replace(/\n/g,'<br>')}</p><time>${this.tm(q.t)}</time></li>`).join(''):''},
-  dot(n){this.n=n|0;const b=$('#supBtn');b.hidden=!NET.on||!NET.u;b.dataset.n=n||'';b.classList.toggle('new',n>0)},
+  dot(n){this.n=n|0;{const m=$('#mAdm'),a=isAd();if(m){m.hidden=!a;m.querySelector('.dot')?.remove();if(a&&n)m.insertAdjacentHTML('beforeend',`<span class="dot">${n}</span>`)}}const b=$('#supBtn');b.hidden=!NET.on||!NET.u;b.dataset.n=n||'';b.classList.toggle('new',n>0)},
   async open(){if(isAd()){AD.tab='sup';go('dadm');return}if(!NET.u)return;$('#supP').hidden=false;Snd.p('open');this.draw(1);await this.load();$('#supI').focus({preventScroll:true})},
   close(){$('#supP').hidden=true;clearInterval(this.iv);this.iv=0;Snd.p('click')},
   async load(){const j=await NET.api('friend',{op:'sup'});if($('#supP').hidden)return;if(j.e){this.draw(0,nerr(j));return}this.m=j.m;this.dot(0);this.draw();clearInterval(this.iv);this.iv=setInterval(()=>{if(!$('#supP').hidden&&!document.hidden)NET.api('friend?op=ping&s=menu').then(p=>p.sp&&this.load())},2e4)},
