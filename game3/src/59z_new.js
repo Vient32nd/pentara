@@ -1,4 +1,5 @@
 /* ================= Đợt 25: chiêu dàn cảnh lớn. Gaspard bàn cờ, Quentin tàu ma, Ingrid chòm sao, Bartholomew thuyền ma, Orsolya rối dây ================= */
+let KITY;
 {const {hitv,sh,trap,mk5}=KITX,tri=(a,b,c)=>f=>[a,b,c][f.cn=((f.cn??-1)+1)%3],turn=(d,a)=>a?d.clone().applyAxisAngle(V(0,1,0),a):undefined,
  at=(q,k,t0,fn)=>{if(q.t>=t0&&!q[k]){q[k]=1;fn()}},
  act=(f,dur,G_,up)=>{scene.add(G_);let g=0;const kill=()=>{if(g)return;g=1;FX.kill(G_)};ent({own:f,dur,keep:1,upd(dt,q){up(dt,q,q.t)},end:kill,kill})},
@@ -7,6 +8,7 @@
  BX=()=>keepG('zbx',()=>new THREE.BoxGeometry(1,1,1)),CY=()=>keepG('zcy',()=>new THREE.CylinderGeometry(1,1,1,28)),SP=()=>keepG('zsp',()=>new THREE.SphereGeometry(1,22,14)),TO=()=>keepG('zto',()=>new THREE.TorusGeometry(1,.09,8,36)),
  lathe=(k,P)=>keepG(k,()=>new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(...q)),30)),
  face=(g,d)=>{g.rotation.y=atan2(d.x,d.z)},flatD=(a,b)=>{const d=b.clone().sub(a).setY(0);return d.lengthSq()<.01?V(0,0,1):d.normalize()};
+KITY={tri,turn:(d,x)=>turn(d,x)||d.clone(),at,act,gy,track,msh,BX,CY,SP,TO,lathe,face,flatD};
 /* ---------- GASPARD ---------- */
 {const C=['#e8c878','#fffaf0','#8a1c2c'],Q=[F.spark,F.star],BP=[[0,0],[.5,0],[.52,.12],[.42,.2],[.46,.3],[.34,.42]],
  PC={p:[...BP,[.18,.7],[.16,.95],[.3,1.02],[.15,1.1],[.27,1.24],[.3,1.4],[.22,1.56],[0,1.64]],r:[...BP,[.26,.7],[.24,1.3],[.4,1.42],[.4,1.8],[.27,1.8],[.27,1.66],[0,1.66]],q:[...BP,[.22,.8],[.17,1.6],[.36,1.72],[.2,1.8],[.3,2.2],[.38,2.36],[.16,2.42],[.1,2.52],[0,2.56]],k:[...BP,[.24,.8],[.2,1.65],[.4,1.78],[.22,1.88],[.38,2.4],[.32,2.5],[0,2.58]]},
