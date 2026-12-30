@@ -2,7 +2,7 @@ import { wrap, json, body, Bad, who, same, hit, pub } from '../lib/core.js';
 import { getUser, putUser, orderLog, getCfg } from '../lib/store.js';
 import { give } from '../lib/daily.js';
 import { CG, VT } from '../lib/vip.js';
-import { PRG, partGem } from '../lib/price.js';
+import { PRG, partGem, noCash } from '../lib/price.js';
 import { listCodes, saveCodes, redeem } from '../lib/code.js';
 import { idOf, tidy } from '../lib/core.js';
 import { one } from '../lib/daily.js';
@@ -64,7 +64,7 @@ export const POST = wrap(async (req) => {
   }
   if (b.op === 'part') { // ghép một mảnh bằng gem
     const h = String(b.h || ''), i = b.p | 0, L = await live(), v0 = PRG[h] && partGem(h), v = v0 && cut(v0, heroOff(L, h));
-    if (!v || L.hide.includes(h) || i < 0 || i > 4) throw new Bad('gone', 404);
+    if (!v || noCash(h) || L.hide.includes(h) || i < 0 || i > 4) throw new Bad('gone', 404);
     const p = (u.s.parts[h] ||= [0, 0, 0, 0, 0]);
     if (u.s.own[h] || p[i]) throw new Bad('own', 409);
     if ((u.g | 0) < v) throw new Bad('gem', 409);
@@ -74,7 +74,7 @@ export const POST = wrap(async (req) => {
   }
   if (b.op === 'hero') { // mua thẳng cả tướng: chỉ trả tiền những mảnh còn thiếu
     const h = String(b.h || ''), L = await live();
-    if (!PRG[h] || L.hide.includes(h)) throw new Bad('gone', 404);
+    if (!PRG[h] || noCash(h) || L.hide.includes(h)) throw new Bad('gone', 404);
     if (u.s.own[h]) throw new Bad('ownh', 409);
     const p = u.s.parts[h] || [0, 0, 0, 0, 0], v = p.filter((x) => !x).length * cut(partGem(h), heroOff(L, h));
     if (v !== b.v) throw new Bad('newprice', 409);
@@ -115,7 +115,7 @@ export const POST = wrap(async (req) => {
   if (b.op === 'codeset') return json({ codes: await saveCodes(b.codes) });
   if (b.op === 'send') { // tặng vàng, bụi, gem, VIP cho người chơi theo tên
     const n = tidy(b.to), i = idOf(n), q = b.k === 'vip' ? { k: 'vip', n: Math.trunc(+b.n) } : one({ k: b.k, n: b.n, id: b.id });
-    if (q.k === 'vip' && !(q.n >= 0 && q.n <= 8)) throw new Bad('gift');
+    if (q.k === 'vip' && !(q.n >= 0 && q.n <= 20)) throw new Bad('gift');
     let t = await getUser(i);
     if (!t) throw new Bad('nouser', 404);
     const id = Date.now().toString(36);
