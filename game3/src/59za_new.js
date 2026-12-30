@@ -1,4 +1,5 @@
 /* ================= Đợt 26: Finnian câu trăng, Auberon thánh đường, Melisande đàn ong, Lenore buồng tối, Auguste đại tiệc ================= */
+let KITZ;
 {const {hitv,sh,mk5}=KITX,{tri,turn,at,act,gy,track,msh,BX,CY,SP,TO,lathe,face,flatD}=KITY,
  GOLD=()=>solM('#f0c870',1,.16,'#ff9a20',.45),STL=()=>solM('#e4eaf4',1,.14,'#8aa0c0',.2),
  fin=(f,c,C,ff,dmg,o={})=>{G.flash=[.8,C[1]];Snd.p('bigboom',1,{r:o.r||.7});boom(above(c,1.2),C[0],3.2,{f:ff,c2:C[1]});for(let i=0;i<4;i++)ring(above(c,.15+i*.45),C[i%3],10+i*3.6,.85,{sk:1+i%3,rep:6,b:2});crack(above(c,.1),C[0],6.5,2.6);shake(1.35,c);wave(above(c,1),1,14,.6);aoe(f,c,6.5,dmg,{unblock:1,hh:14,...o.k})},
@@ -7,6 +8,7 @@
  thr=(c,w=.03)=>msh(keepG('zst',()=>new THREE.CylinderGeometry(1,1,1,5).translate(0,.5,0)),new THREE.MeshBasicMaterial({color:fxC(c,1.5),transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),0,0,0,w,1,w),
  cone=()=>keepG('zco',()=>new THREE.ConeGeometry(1,1,10)),
  intro=(f,e,c,C,d=4.8,R=9)=>{G.dark=d;faceTo(f,e);Snd.p('ult');decal(c,f.ch,C[0],R,d-1.4,{own:f,spin:.8})};
+KITZ={fin,pop,line,thr,cone,intro,GOLD,STL};
 /* ---------- FINNIAN ---------- */
 {const C=['#6aa8ff','#fff4c8','#ffd878'],Q=[F.drop,F.bubble],
  fsh=(f,s,i=0)=>mk5(f,6,C,.4)(s,i),

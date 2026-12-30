@@ -1,6 +1,6 @@
 /* ================= Đợt 12: hai mươi bốn tướng ================= */
 // tướng đã phát hành trong đợt này (đợt nào xong tranh và biểu tượng thì thêm vào)
-const ON12='lumen paradox ragnar lucinda cornelius isadora leopold caspian odile dorian wren ivy bram hugo alistair ondine eleanora malachai brynhild vivienne zephyra rowan bastian juno nerissa regina vesta edmund ravenna archer silvan lorelei marisol auren alaric leoric evander caelan orion bodhi valen kestra balgor lacviet auco thessaly lucien soren ilaria kai bao quill rowena lysander selene rosalind zane nadia emeric amara hector odessa linnea severin cassius thalia barnaby ottilie gaspard quentin ingrid barth orsolya finn aub meli lenore auguste';
+const ON12='lumen paradox ragnar lucinda cornelius isadora leopold caspian odile dorian wren ivy bram hugo alistair ondine eleanora malachai brynhild vivienne zephyra rowan bastian juno nerissa regina vesta edmund ravenna archer silvan lorelei marisol auren alaric leoric evander caelan orion bodhi valen kestra balgor lacviet auco thessaly lucien soren ilaria kai bao quill rowena lysander selene rosalind zane nadia emeric amara hector odessa linnea severin cassius thalia barnaby ottilie gaspard quentin ingrid barth orsolya finn aub meli lenore auguste thad cosima phil leon jasper';
 const NEW12=[];
 /* ---- khuôn hiệu ứng dùng chung, vật thể lấy thẳng từ mô hình của tướng ---- */
 const P12=(f,n,s,c,g=.35)=>cenN(nodeV(f,n,s,{c,g})),
