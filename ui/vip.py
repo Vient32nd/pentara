@@ -21,7 +21,13 @@ def shieldp(k,dy=0):
 TI=[dict(w=['#22283e','#5c6a92','#a9b7d8','#dfe7f8','#ffffff','#ffffff'],cv=['#0a0e1c','#28324e','#5c6c94','#a4b2d2','#e4ebfa','#ffffff'],rim='silver',r2=['#1a2236','#4a5a80','#8ea0c8','#ccd8f0','#ffffff','#ffffff'],f='#5a78b8',ol='#7f9be0',nm=['#3a4668','#8896ba','#d2dcf2','#ffffff','#ffffff','#ffffff'],cr='silver',g='#9fd8ff'),
  dict(w=['#4a2004','#b06a14','#f0b440','#ffdc84','#fff4c8','#ffffff'],cv=['#050304','#1c1210','#4a3428','#8a6a50','#d8b48c','#fff4e0'],rim=['#0c0808','#33241c','#7a5c42','#c8a078','#fce4c0','#ffffff'],r2='gold',f='#c0501a',ol='#ff9a1a',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#7ae8ff'),
  dict(w=['#0c1e52','#2e62c0','#7ab0f8','#bfe0ff','#f4fbff','#ffffff'],cv='steel',rim='silver',r2='gold',f='#1f6bff',ol='#1f8bff',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#5ad8ff'),
- dict(w=['#2c1466','#7a4ad0','#b896f8','#e2d2ff','#fcf8ff','#ffffff'],cv=['#0e0c20','#38345e','#7c78b0','#c0bce6','#f2f0ff','#ffffff'],rim='silver',r2='gold',f='#6a24ff',ol='#a23cff',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#7ae8ff')]
+ dict(w=['#2c1466','#7a4ad0','#b896f8','#e2d2ff','#fcf8ff','#ffffff'],cv=['#0e0c20','#38345e','#7c78b0','#c0bce6','#f2f0ff','#ffffff'],rim='silver',r2='gold',f='#6a24ff',ol='#a23cff',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#7ae8ff'),
+ dict(w=['#04382c', '#0f8a68', '#4ad8a8', '#a8ffdc', '#f0fff8', '#ffffff'],cv='gold',rim='silver',r2='gold',f='#00a070',ol='#18e0a0',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#d0fff0'),
+ dict(w=['#4a0410', '#b01830', '#f05a68', '#ffb0b0', '#fff0ec', '#ffffff'],cv='gold',rim=['#0c0808', '#33241c', '#7a5c42', '#c8a078', '#fce4c0', '#ffffff'],r2='gold',f='#d01030',ol='#ff2a48',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#ffe0a0'),
+ dict(w=['#4a0838', '#b8288c', '#f878cc', '#ffc8ec', '#fff4fc', '#ffffff'],cv='silver',rim='silver',r2='gold',f='#d01a90',ol='#ff50c0',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#c0f0ff'),
+ dict(w=['#062c48', '#1a90b8', '#60e0f0', '#c0fcff', '#f6ffff', '#ffffff'],cv=['#1c1440', '#4a3aa0', '#8a7af0', '#c8c0ff', '#f4f0ff', '#ffffff'],rim='silver',r2='gold',f='#1040c0',ol='#40f0ff',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#ffc0f8'),
+ dict(w=['#08060c', '#241c30', '#54466c', '#a08cc0', '#f0dcb0', '#ffffff'],cv='gold',rim='gold',r2='gold',f='#7a1010',ol='#ffb030',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#ff5040'),
+ dict(w=['#6a3a04', '#e09a20', '#ffe070', '#fff6c0', '#ffffff', '#ffffff'],cv=['#5a0a20', '#b82040', '#ff6a70', '#ffc0b0', '#fff4ec', '#ffffff'],rim='gold',r2='gold',f='#5a10c0',ol='#ffe060',nm=['#5a2a04','#c07a18','#ffc850','#ffe8a0','#fffbe8','#ffffff'],cr='gold',g='#ff70e0')]
 def badge(i):
     q=TI[i//2];hi=i%2;s=Ic(q['ol'],'#ffffff',i+1);K=1.0 if hi else .93
     F=[((.34,-.02),(1.12,-.06),(1.55*K,-.86*K),.185),((.34,.08),(1.12,.12),(1.53*K,-.20),.165),((.32,.18),(.98,.27),(1.36*K,.12),.145),((.30,.28),(.80,.42),(1.12*K,.37),.125)]+([((.26,.38),(.62,.56),(.88,.58),.105)] if hi else [])
@@ -48,7 +54,7 @@ def badge(i):
     M=mk(shieldp(.835,.0));fc=hx(q['f']);d=np.exp(-((X/.42)**2+((Y-.42)/.46)**2));fld=fc*.10+0*X[...,None]+(fc*.95)[None,None]*(d*.95+.10)[...,None]+(fc*.5+.5*fc.max())[None,None]*(np.exp(-((X/.26)**2+((Y-.60)/.20)**2))*.55)[...,None]
     edge=np.clip(1-blur(M,.05)*1.0,0,1)*M;fld=fld*(1-.75*np.clip(edge*1.6,0,1))[...,None];s.im=s.im*(1-M)[...,None]+fld*M[...,None];s.al=np.maximum(s.al,M)
     s.im+=(fc*.4+.12)*(mk(curve([(-.36,-.27),(-.2,-.29,.2,-.29,.36,-.27),(.37,-.06),(.12,-.02,-.12,.02,-.38,.16)]))*M*.18)[...,None]
-    n=str(i+1);tx=text(n,.80,0,.14);tm=mk(tx);s.im*=(1-.85*np.clip(blur(tm,.028)*3.2,0,1)*M)[...,None];s.obj(tx,q['nm'],w=None,prof='chisel',k=1.5,sh=.8,so=(.02,.035),env=.9,spec=1.1,nzk=.03,ol=.5,rim=.5)
+    n=str(i+1);tx=text(n,.80 if i<9 else .60,0,.14,sx=.92 if i<9 else .84);tm=mk(tx);s.im*=(1-.85*np.clip(blur(tm,.028)*3.2,0,1)*M)[...,None];s.obj(tx,q['nm'],w=None,prof='chisel',k=1.5,sh=.8,so=(.02,.035),env=.9,spec=1.1,nzk=.03,ol=.5,rim=.5)
     g=ss(-.16,.50,Y);s.im*=(1-.32*g*tm)[...,None];s.im+=hx('#fff6d8')*(tm*np.exp(-((Y+.02-.25*X)/.06)**2)*.6)[...,None]
     # vương miện
     s.obj(Cx(body),ramp(q['f']),w=.12,k=.95,sh=.7,dome=.5,nzk=.03);rb=lambda P,w0:line(P,w0)
@@ -64,5 +70,7 @@ def badge(i):
     s.star(1.44*K,-.70*K,.24,'#ffffff',1.2,.2);s.star(-.36,-.31,.22,'#ffffff',1.2,.2)
     return s.rgba(420,315,paint=.22,sharp=.6,sat=1.10,glow=.9)[:280]
 if __name__=='__main__':
-    L=[badge(i) for i in range(8)];S_=[cv2.resize(x,(264,176),interpolation=cv2.INTER_AREA) for x in L]
-    cv2.imwrite('/home/claude/game3/art/ui-vip.webp',np.hstack(S_),[cv2.IMWRITE_WEBP_QUALITY,91]);b=np.vstack([np.hstack(L[:4]),np.hstack(L[4:])]).astype(float);a=b[...,3:]/255;cv2.imwrite('/tmp/vip.png',(b[...,:3]*a+np.array([88,40,30.])*(1-a)).astype(np.uint8))
+    from multiprocessing import Pool
+    with Pool(2) as p:L=p.map(badge,range(20))
+    S_=[cv2.resize(x,(264,176),interpolation=cv2.INTER_AREA) for x in L];g=np.vstack([np.hstack(S_[r*5:r*5+5]) for r in range(4)])
+    cv2.imwrite('/home/claude/game3/art/ui-vip.webp',g,[cv2.IMWRITE_WEBP_QUALITY,90]);b=g.astype(float);a=b[...,3:]/255;cv2.imwrite('/tmp/vip.png',(b[...,:3]*a+np.array([50,24,24.])*(1-a)).astype(np.uint8))

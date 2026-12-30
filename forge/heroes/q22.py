@@ -1,5 +1,5 @@
 """q22.py: Ilaria, người giữ gương (ảo ảnh); Kai, người đưa thư nhanh nhất"""
-from q12 import *
+from softhair import *
 import q12 as _q
 def mirror_(W,o,s=1.):
     o=np.asarray(o,float);P=[ring3(.095*s,.011*s,'gold',56,w=W,o=o),ring3(.078*s,.0035*s,'glow',48,w=W,o=o+A(0,0,.004))]
@@ -13,7 +13,7 @@ def f_ilaria(c):
     dress(c,'mist','silk',top=.042);b=c.b
     sk2(c,'veil','lining',y1=-.02,ys=.04,fl=.66,fw=15,fm='mist')
     blt(c,'gold');limbs(c,'metal','silk',claw=.010,heel=.058,knee=False,thigh=True)
-    h=hF(c,('#4a3a6a','#b8a8e8','#ffffff'),L=.90,wave=.045,wf=2.0,bang='curtain');tiara(c,h,5,.085,'gold',64)
+    h=sF(c,('#4a3a6a','#b8a8e8','#ffffff'),L=.90,wave=.045,wf=2.0,mid=True,seed=63);tiara(c,h,5,.085,'gold',64)
     for k in(1,-1):
         p=c.T(np.array([k*84.]),np.array([c.Lv['sh']+.022]),.045)[0]
         for i in range(3):d=nrm(A(k*(.95-.2*i),.55+.25*i,-.18-.14*i));c.P.append(sp([p,p+d*.10,p+d*(.24-.03*i)],.034,.004,'glassm','chest',n=12,prof=PR([0,.35,1],[.6,1,0])))
@@ -24,7 +24,7 @@ def f_kai(c):
     suit(c,'shirt','teal',lin='lining',y1=c.y-.06,cuff='leather',vest='vest',fl=.20)
     col(c,'teal','lining',.075,40,.06);blt(c,'metal',h=.044);limbs(c,'metal','teal',claw=0,heel=.028,glove='glove',ks=.020,thigh=False)
     scarf(c.b,c.P,c.T,c.Lv,'sash',r=.020,n=2,tails=((-1,.72,.056),(1,.56,.050)),back=True)
-    H=c.H;h=hM(c,('#5a6478','#d0dcf0','#ffffff'),L=.13,w=.0160,grav=.01,wave=.004,up=1.35,back=-.9,bk=-.1,sp=.55,bang=fringe(.048,.012,8,.062))
+    H=c.H;h=sM(c,('#5a6478','#d0dcf0','#ffffff'),L=.14,part=1,ye=.050,seed=64)
     # kính chắn gió đẩy lên trán
     for k in(1,-1):
         p,d=h.scalp(k*17,30,.030);M=align(d,A(0,1,0));c.P+=[ring3(.030,.0065,'metal',36,w='head',o=p,M=M),ring3(.022,.0022,'glow',30,w='head',o=p+d*.002,M=M)]

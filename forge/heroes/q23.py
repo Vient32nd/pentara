@@ -1,5 +1,5 @@
 """q23.py: Bao, võ giả khí công; Vesper Quill, đạo chích; Rowena Hale, thám tử"""
-from q12 import *
+from softhair import *
 import q12 as _q
 def chi_(W,o,s=1.):
     o=np.asarray(o,float);return[ball(o,.052*s,'glow',W,18),ring3(.078*s,.004*s,'gold',40,w=W,o=o,M=rotx(1.1)),ring3(.092*s,.003*s,'glow',40,w=W,o=o,M=roty(1.2))]
@@ -13,7 +13,7 @@ def f_bao(c):
     for i in range(17):
         a=(i-8)*11.5;p=T(np.array([float(a)]),np.array([sh-.055-.07*math.cos(a*D2)]),.052)[0];c.P.append(ball(p,.0165 if i!=8 else .026,'jade' if i%2==0 else 'gold','chest',10))
     scarf(c.b,c.P,T,c.Lv,'sash',r=.014,n=1,tails=((-1,.70,.060),(1,.62,.050)),y=-.55,back=True)
-    H=c.H;h=hM(c,('#050302','#140c08','#4a3020'),L=.11,w=.0150,grav=.01,wave=.003,up=1.40,back=-.90,bk=-.1,sp=.55,bang=fringe(.040,.012,8,.060))
+    H=c.H;h=sM(c,('#050302','#140c08','#4a3020'),L=.12,part=-1,ye=.052,seed=65,up=1.0)
     for k in(0,):
         X=np.linspace(-100,100,48);c.P.append(tube(np.array([h.scalp(x,24,.022)[0] for x in X]),.011,'sash',raw_=True,k=8,flat=.45,w='head'))
     orbs(c,3,lambda W,i:chi_(W,(0,0,0),1.0),r=.72,y=1.05,sp_=.7,tilt=.25)
@@ -22,7 +22,7 @@ mk('bao','M',('#fff6e0','#ffb030','#4ad0ff'),'#ffb030','#fff0c0',dict(eyeh=.74,b
 def f_vesper(c):
     suit(c,'shirt','plum',lin='lining',y1=-.02,vest='vest',fl=.52)
     col(c,'plum','lining',.13,42,.09);cp(c,'cape','lining',y1=.04,flare=.62);blt(c,'gold',h=.042);limbs(c,'gold','leather',claw=0,heel=.032,glove='glove',ks=.016)
-    H=c.H;h=hM(c,('#030208','#0e0a1c','#3a3060'),L=.19,w=.0155,grav=.05,wave=.008,up=1.05,back=-.75,bk=0,sp=.55,bang=fringe(.056,.013,8,.066))
+    H=c.H;h=sM(c,('#030208','#0e0a1c','#3a3060'),L=.19,part=1,ye=.050,seed=66)
     # nửa mặt nạ bên phải và nơ cổ
     c.P.extend(eyemask(c.f,-1,'gold','gold'))
     q=c.T(np.array([0.]),np.array([c.Lv['sh']+.010]),.052)[0]

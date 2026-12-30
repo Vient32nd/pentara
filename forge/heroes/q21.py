@@ -1,5 +1,5 @@
 """q21.py: Lucien, hoàng tử xứ Grata; Soren, kiếm sĩ lưỡi tím"""
-from q12 import *
+from softhair import *
 import q12 as _q
 def crown_(W,o,s=1.):
     o=np.asarray(o,float);R=.092*s;P=[ring3(R,.010*s,'gold',64,w=W,o=o,M=rotx(math.pi/2)),ring3(R*1.01,.0055*s,'gold',64,w=W,o=o+A(0,.036*s,0),M=rotx(math.pi/2))]
@@ -14,7 +14,8 @@ def f_lucien(c):
     pads(c,.86,2,'gold',(),'gold',L=.10,tilt=10);blt(c,'gold',h=.050);limbs(c,'gold','leather',claw=0,heel=.030,glove='glove',ks=.020)
     col(c,'roy','lining',.10,44,.07);cp(c,'cape','lining',y1=.10,flare=.54)
     H=c.H;ch=c.Lv['chest'];sh=c.Lv['sh']
-    h=hM(c,('#5a3410','#c8903a','#ffe6a8'),L=.16,w=.0150,grav=.04,wave=.006,up=1.2,back=-.45,bk=.02,sp=.72,bang=fringe(.052,.0125,9,.064))
+    h=sM(c,('#5a3410','#c8903a','#ffe6a8'),L=.17,part=-1,ye=.050,seed=61)
+    c.P+=crown_('head',H+A(0,.150,-.012),1.10)
     # kính một bên: gọng vàng, mắt kính trong, dây xích xuống cổ áo
     e=H+A(.036,.020,.103);c.P+=[ring3(.0255,.0034,'gold',36,w='head',o=e,M=roty(.30)),ring3(.0215,.0013,'white',30,w='head',o=e+A(0,0,.001),M=roty(.30))]
     c.P.append(tube(cr([e+A(.022,-.012,-.004),H+A(.082,-.030,.076),H+A(.090,-.095,.050),H+A(.060,-.150,.050)],24),.0016,'gold',raw_=True,k=5,w='head'))
@@ -33,7 +34,7 @@ def f_soren(c):
     pads(c,1.10,3,'metal',(-28,-4,20),'vio',L=.15,tilt=16);blt(c,'metal',h=.048);limbs(c,'metal','metal',claw=.010,heel=.030,thigh=True,ks=.028)
     col(c,'coat','lining',.15,42,.10);cp(c,'coat','lining',y1=.06,flare=.60)
     H=c.H;ch=c.Lv['chest'];sh=c.Lv['sh']
-    h=hM(c,('#05030a','#1c1038','#9a5aff'),L=.74,wave=.014,line='fem',up=.30,back=-.55,sp=.55)
+    h=sM(c,('#05030a','#1c1038','#9a5aff'),L=.74,part=1,ye=.048,seed=62,line='fem',wave=.022,up=.40,back=-.5)
     for k in(1,-1):
         X=np.linspace(0,1,26);c.P.append(tube(c.T(k*(56-50*X),sh+.004-.155*X,.042),.0042,'vio',raw_=True,k=6,w='chest'))
     q=c.T(np.array([0.]),np.array([ch-.006]),.062)[0];c.P+=gem(q,A(0,0,1),A(0,1,0),.020,.036,'gem','metal','rhomb',w='chest')

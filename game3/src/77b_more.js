@@ -1,7 +1,7 @@
 /* ============================================================ GIÁ THEO SỨC MẠNH, TƯỚNG CHƠI THỬ, MÃ QUÀ, HỘP THƯ HỖ TRỢ */
 // tướng của tuần giảm 20%, danh sách do máy chủ gửi
 const wkOn=id=>(LIVE.d.wk||[]).includes(id),offW=c=>max(offP(),wkOn(c.id)?LIVE.d.wp||20:0),offH=c=>{const n=partsOf(c.id).filter(x=>!x).length;return[n*gCost(c),n*gC0(c),n,n*pCost(c),n*pC0(c)]};
-const noCash=c=>c.rar==='SX',sells=c=>PRG[c.id]>0&&!isG(c)&&!HID.has(c.id);
+const noCash=c=>false,sells=c=>PRG[c.id]>0&&!isG(c)&&!HID.has(c.id);
 /* ---- tướng chơi thử một ngày ---- */
 const TRI={L(){return NET.u&&NET.u.tr||{}},on(id){return !S.own[id]&&(this.L()[id]||0)>Date.now()},left(id){const m=max(1,Math.ceil((this.L()[id]-Date.now())/6e4));return m>=60?`${floor(m/60)} giờ`:`${m} phút`},
   // hết hạn mà vẫn đang chọn thì quay về tướng mạnh nhất của mình
