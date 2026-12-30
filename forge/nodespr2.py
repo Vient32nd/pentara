@@ -13,3 +13,5 @@ def go(name,nodes,out,rz=0,ry=0,rx=0,spp=24,W=512):
 import asm
 for a in [('lacviet','orb1','lvb',0,-110,52),('lacviet','orb0','lvb2',0,115,48),('lacviet','weapon','lvw',0,0,0),('auco','orb0','aue',12,0,8),('auco','lac0','aub',0,-110,52),('auco','lac1','aub2',0,115,48),('auco','weapon','auw',0,0,0),('auco','halo','auh',0,0,0),('thessaly','orb1','thf',0,0,0),('thessaly','orb0','thf2',0,0,0),('thessaly','weapon','thw',0,0,0),('thessaly','wingL','thl',0,0,0),('thessaly','wingR','thr',0,0,0),('thessaly','halo','thh',0,0,0)]:go(*a)
 for a in [('lucien','weapon','luw',0,0,0),('lucien','weapon2','luc',0,20,28),('lucien','orb0','luo',0,0,28),('soren','weapon','sow',0,0,0),('soren','orb0','soo',0,0,0)]:go(*a)
+for a in [('ilaria','weapon','ilw',0,0,0),('ilaria','orb0','ilo',0,0,0),('kai','weapon','kaw',0,0,0),('kai','orb1','kao',0,0,0)]:go(*a)
+for a in [('bao','orb0','bao',0,0,0),('quill','weapon','quw',0,0,0),('quill','orb0','quo',0,0,0),('rowena','weapon','row',0,0,0),('rowena','orb0','roo',0,0,0)]:go(*a)

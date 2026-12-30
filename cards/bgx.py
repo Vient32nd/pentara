@@ -378,4 +378,59 @@ def soren():  # đêm tím: trăng khuyết lớn, vết chém chéo trời, sư
         L=math.hypot(x1-x0,y1-y0);u=((X-x0)*(x1-x0)+(Y-y0)*(y1-y0))/L**2;dd=np.abs((X-x0)*(y1-y0)-(Y-y0)*(x1-x0))/L;m=np.exp(-dd/(w*np.clip(np.sin(np.clip(u,0,1)*math.pi),.02,1)))*(u>0)*(u<1);b.add(m+gb(m,10)*.8,'#c060ff',k)
     b.add(np.clip(n-.46,0,1)*2.6*np.clip((Y-420)/600,0,1),'#9a30f0',.8);b.add(np.clip(n2-.55,0,1)*2.4*np.clip((Y-200)/700,0,1),'#ff60d0',.45)
     motes(b,130,13,'#d8a0ff');fade(b,.4);b.save('soren')
+def ilaria():  # nhà hát gương: vòm xanh ngọc, mảnh gương lơ lửng, sương tím
+    b=I('#10323c','#0a0620');g=rg(47);cx=420;n=noise(65,(7,6),5)
+    b.glow(cx,340,520,'#5ae8d8',.7);rays(b,cx,200,18,'#d8fff8',.35,1300,seed=5);b.add(np.clip(n-.45,0,1)*2.*np.clip((Y-200)/800,0,1),'#7a5ae0',.6)
+    for i in range(4):arch(b,cx,1130,190+i*70,600+i*34,'#a8fff0',.26,7-i)
+    for i in range(26):
+        x=float(g.uniform(20,820));y=float(g.uniform(20,760));r=float(g.uniform(14,60))*(.5+abs(x-cx)/500);a=float(g.uniform(0,6.3))
+        P=[(x+r*math.cos(a+t)*k,y+r*math.sin(a+t)*k) for t,k in((0,1.3),(2.3,.5),(3.6,.9))];m=mk(poly(P));b.add(m*np.clip(1-(Y-y+r)/(2.4*r),0,1),'#c8fff8',.75);b.add(np.clip(m-np.roll(m,3,1),0,1),'#ffffff',.9)
+    motes(b,100,17,'#c8fff0');fade(b,.45);b.save('ilaria')
+def kai():  # đèo gió lúc hoàng hôn: trời cam ngọc, núi xa, vệt tốc độ, thư bay
+    b=I('#d8743a','#0c3038');g=rg(48);n=noise(66,(4,8),5)
+    b.glow(420,560,520,'#ffd080',.9);b.glow(420,80,460,'#2ad8c0',.6);b.add(np.clip(n-.48,0,1)*2.*np.clip(1-Y/760,0,1),'#fff0d8',.45)
+    for base,hh,col in((830,260,'#28606a'),(940,240,'#123c46'),(1060,200,'#061c24')):
+        P=[(-20,H+20)];x=-20
+        while x<880:w=g.uniform(90,190);P+=[(x+w*.5,base-hh*g.uniform(.35,1.)),(x+w,base-hh*g.uniform(.05,.3))];x+=w
+        b.over(mk(poly(P+[(880,H+20)])),col,1.)
+    for i in range(70):
+        y=float(g.uniform(0,900));x=float(g.uniform(-200,820));L=float(g.uniform(80,380));m=mk(poly([(x,y),(x+L,y-L*.16-2),(x+L,y-L*.16+2)]));b.add(m*np.clip((X-x)/L,0,1),'#d8fff4',float(g.uniform(.3,.9)))
+    for i in range(14):
+        x=float(g.uniform(30,810));y=float(g.uniform(30,700));r=float(g.uniform(14,30));a=float(g.uniform(-.6,.6));T=lambda px,py:(x+r*(px*math.cos(a)-py*math.sin(a)),y+r*(px*math.sin(a)+py*math.cos(a)))
+        m=mk(poly([T(-1.4,-.8),T(1.4,-.8),T(1.4,.8),T(-1.4,.8)]));b.over(m,'#fff4e0',.9);b.over(mk(poly([T(-1.4,-.8),T(1.4,-.8),T(0,.15)])),'#e8b878',.8)
+    motes(b,80,19,'#fff0d0');fade(b,.45);b.save('kai')
+def bao():  # sân chùa trên núi lúc bình minh: mặt trời lớn, mái ngói, khí vàng cuộn
+    b=I('#c0602a','#1a1028');g=rg(52);n=noise(67,(5,7),6);cx,cy=420,330
+    b.glow(cx,cy,560,'#ffd060',.95);d=np.hypot(X-cx,Y-cy);b.add(np.clip((235-d)/3,0,1),'#ffe8a0',.8);rays(b,cx,cy,24,'#fff0c0',.35,1300,seed=12)
+    for base,col,w in((700,'#6a2a2a',300),(860,'#3a1420',420)):
+        for k,(dx,sc) in enumerate(((-300,1.),(300,.9))):
+            x=cx+dx
+            for j in range(3):
+                y=base-j*105*sc;ww=(w*.5-j*38)*sc;b.over(mk(poly([(x-ww,y),(x-ww*.55,y-42*sc),(x+ww*.55,y-42*sc),(x+ww,y),(x+ww*.86,y-8),(x+ww*.5,y-18),(x-ww*.5,y-18),(x-ww*.86,y-8)])),col,1.);b.over(mk(poly([(x-ww*.45,y),(x+ww*.45,y),(x+ww*.45,y+62*sc),(x-ww*.45,y+62*sc)])),col,.95)
+    b.add(np.clip(n-.45,0,1)*2.4*np.clip((Y-520)/500,0,1),'#ffb040',.7);motes(b,90,23,'#ffe0a0');fade(b,.45);b.save('bao')
+def quill():  # đêm phố: trăng tròn lớn, mái nhà, lá bài bay
+    b=I('#3a0c28','#0a0414');g=rg(53);cx,cy=420,320
+    b.glow(cx,cy,520,'#ff3a6a',.6);d=np.hypot(X-cx,Y-cy);b.add(np.clip((270-d)/3,0,1)*(.75+.25*noise(68,(6,6),5)),'#ffe0e8',.9);b.add(np.exp(-np.abs(d-270)/40.),'#ff6a90',.8)
+    x=-20
+    while x<860:
+        w=g.uniform(70,150);h=g.uniform(150,390)*(.55+.5*min(1,abs(x-cx)/300));y=1120-h
+        b.over(mk(poly([(x,H+20),(x,y),(x+w*.5,y-g.uniform(14,60)),(x+w,y),(x+w,H+20)])),'#12040e',1.)
+        for _ in range(9):
+            px=x+g.uniform(8,w-14);py=y+g.uniform(14,h-30);b.add(mk(poly([(px,py),(px+7,py),(px+7,py+11),(px,py+11)])),'#ffc070',.8)
+        x+=w
+    for i in range(20):
+        x=float(g.uniform(20,820));y=float(g.uniform(20,720));r=float(g.uniform(12,30));a=float(g.uniform(-1,1));T=lambda px,py:(x+r*(px*math.cos(a)-py*math.sin(a)),y+r*(px*math.sin(a)+py*math.cos(a)))
+        m=mk(poly([T(-.7,-1),T(.7,-1),T(.7,1),T(-.7,1)]));b.over(m,'#fff4f0',.92);b.over(mk(poly([T(0,-.45),T(.32,0),T(0,.45),T(-.32,0)])),'#d01848',.95)
+    motes(b,80,25,'#ffc0d0');fade(b,.45);b.save('quill')
+def rowena():  # thư phòng phá án: đèn bàn vàng, bảng manh mối nối chỉ đỏ, sương
+    b=I('#3a2612','#08100e');g=rg(54);cx=420
+    b.glow(cx,300,500,'#ffc060',.75);b.glow(cx,900,520,'#1a8a7a',.5);P=[]
+    for i in range(11):
+        x=float(g.uniform(50,790));y=float(g.uniform(60,640));P.append((x,y));r=float(g.uniform(34,64));a=float(g.uniform(-.25,.25));T=lambda px,py:(x+r*(px*math.cos(a)-py*math.sin(a)),y+r*(px*math.sin(a)+py*math.cos(a)))
+        b.over(mk(poly([T(-.8,-1),T(.8,-1),T(.8,1),T(-.8,1)])),'#e8d8b0',.75)
+        for k in range(5):b.over(mk(poly([T(-.55,-.6+k*.32),T(.5,-.6+k*.32),T(.5,-.5+k*.32),T(-.55,-.5+k*.32)])),'#5a4a30',.7)
+    for i in range(len(P)-1):
+        (x0,y0),(x1,y1)=P[i],P[i+1];L=math.hypot(x1-x0,y1-y0)+1e-3;nx,ny=-(y1-y0)/L*1.6,(x1-x0)/L*1.6;b.over(mk(poly([(x0+nx,y0+ny),(x1+nx,y1+ny),(x1-nx,y1-ny),(x0-nx,y0-ny)])),'#c01830',.95)
+    for x,y in P:b.add(np.exp(-((X-x)**2+(Y-y)**2)/60.),'#ff5060',1.4)
+    b.add(np.clip(noise(69,(5,5),5)-.5,0,1)*2.*np.clip((Y-500)/500,0,1),'#c8fff0',.4);motes(b,60,27,'#ffe0b0');fade(b,.5);b.save('rowena')
 for f in sys.argv[1:] or['evander','caelan','orion','bodhi']:globals()[f]()
