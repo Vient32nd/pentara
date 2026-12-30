@@ -37,14 +37,19 @@ export const POST = wrap(async (req) => {
   const u = same(o, await getUser(o.i));
   await live(); // đọc công tắc khuyến mãi trước khi tính giá
   if (['gbuy', 'part', 'hero', 'chest', 'order'].includes(b.op)) await needMon();
+  // số lượng mua một lần: 1 đến 50, mỗi món phát quà riêng để đồ ngẫu nhiên vẫn ngẫu nhiên
+  const qty = ['buy', 'gbuy', 'chest'].includes(b.op) && b.n !== undefined ? b.n : 1;
+  if (!Number.isInteger(qty) || qty < 1 || qty > 50) throw new Bad('gone', 400);
+  const many = (g, n) => { const L = []; for (let i = 0; i < n; i++) L.push(...give(u.s, g, u)); return L; };
   if (b.op === 'buy') { // mua bằng xu
     const x = (await shopCfg()).shop.find((q) => q.id === b.id && q.on), v = x && price(x);
     if (!x) throw new Bad('gone', 404);
     if (v !== b.v) throw new Bad('newprice', 409);
     if (x.g.every((r) => r.k === 'bg' && u.s.bgs?.[r.id])) throw new Bad('own', 409);
-    if (u.s.gold < v) throw new Bad('gold', 409);
-    u.s.gold -= v;
-    const gift = give(u.s, x.g, u);
+    const n = x.g.some((r) => r.k === 'bg') ? 1 : qty;
+    if (u.s.gold < v * n) throw new Bad('gold', 409);
+    u.s.gold -= v * n;
+    const gift = many(x.g, n);
     if (!(await putUser(o.i, u))) throw new Bad('full', 503);
     return json({ gift, ...pub(u) });
   }
@@ -52,9 +57,9 @@ export const POST = wrap(async (req) => {
     const x = (await shopCfg()).gem.find((q) => q.id === b.id && q.on), v = x && price(x);
     if (!x) throw new Bad('gone', 404);
     if (v !== b.v) throw new Bad('newprice', 409);
-    if ((u.g | 0) < v) throw new Bad('gem', 409);
-    u.g -= v; const gift = give(u.s, x.g, u);
-    if (!(await putUser(o.i, u, v >= 500, v >= 500))) throw new Bad('full', 503);
+    if ((u.g | 0) < v * qty) throw new Bad('gem', 409);
+    u.g -= v * qty; const gift = many(x.g, qty), big = v * qty >= 500;
+    if (!(await putUser(o.i, u, big, big))) throw new Bad('full', 503);
     return json({ gift, ...pub(u) });
   }
   if (b.op === 'part') { // ghép một mảnh bằng gem
@@ -82,8 +87,9 @@ export const POST = wrap(async (req) => {
   if (b.op === 'chest') { // rương trả bằng gem
     const v = CG[b.k] && cut(CG[b.k], offOf(await live(), 'ch'));
     if (!v) throw new Bad('gone', 404);
-    if ((u.g | 0) < v) throw new Bad('gem', 409);
-    u.g -= v; u.s.free[b.k] = Math.min(99, (u.s.free[b.k] | 0) + 1);
+    if ((u.g | 0) < v * qty) throw new Bad('gem', 409);
+    if ((u.s.free[b.k] | 0) + qty > 99) throw new Bad('gone', 409);
+    u.g -= v * qty; u.s.free[b.k] = (u.s.free[b.k] | 0) + qty;
     if (!(await putUser(o.i, u))) throw new Bad('full', 503);
     return json({ ...pub(u) });
   }
