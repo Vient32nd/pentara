@@ -10,7 +10,7 @@ await call('shop','POST',{op:'pay',pay:{on:1,bank:'TPB',acc:'01234567890',name:'
 r=await call('shop','POST',{op:'order',id:'f1',v:49000},t);const c=r[1].c;r=await call('shop','POST',{op:'ok',c},ad);r=await call('save','GET',0,t);T('nhận gói đầu',r[1].save.own.scarlett===1&&r[1].g===200&&r[1].fp===1&&Object.keys(r[1].tr).length===1,r[1]);
 r=await call('shop','GET',0,t);T('hết gói đầu',!r[1].top.some(x=>x.f),r[1].top);r=await call('shop','POST',{op:'order',id:'f1',v:49000},t);T('không mua lại',r[1].e==='first',r);
 r=await call('live','GET');const wk=r[1].wk;T('tướng tuần',wk.length===4,wk);console.log(wk);
-await call('shop','POST',{op:'send',to:'Người Mua',k:'gem',n:9000},ad);r=await call('daily','POST',{op:'mail'},t);const g0=r[1].g;const h=Object.keys(P.PRG).find(x=>P.PRG[x]>=4000&&!wk.includes(x));
+await call('shop','POST',{op:'send',to:'Người Mua',k:'gem',n:9000},ad);r=await call('daily','POST',{op:'mail'},t);const g0=r[1].g;const h=Object.keys(P.PRG).find(x=>P.PRG[x]>=4000&&P.PRG[x]<8000&&!wk.includes(x));
 r=await call('shop','POST',{op:'part',h,p:0},t);T('mua mảnh',r[1].g===g0-P.partGem(h),r);r=await call('shop','POST',{op:'hero',h,v:P.partGem(h)*5},t);T('giá trừ mảnh đã có',r[1].e==='newprice',r);r=await call('shop','POST',{op:'hero',h,v:P.partGem(h)*4},t);T('mua tướng',r[1].save?.own[h]===1&&r[1].g===g0-P.partGem(h)*5,r);
 r=await call('shop','POST',{op:'hero',h,v:0},t);T('không mua trùng',r[1].e==='ownh',r);r=await call('shop','POST',{op:'hero',h:'theron',v:0},t);T('GX không bán',r[1].e==='gone',r);
 r=await call('shop','POST',{op:'gbuy',id:'m9',v:40},t);T('tướng ngẫu nhiên',r[1].gift[0].k==='rnd'&&Object.keys(r[1].tr).length===2,r);

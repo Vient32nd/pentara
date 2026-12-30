@@ -15,7 +15,7 @@ const NET={on:window.PENTARA_NET?1:0,u:null,tk:'',v:0,d:0,lt:0,sv:0,off:0,k:'rp'
   pack(){const{set,...s}=S;return s},
   put(s){s=noRk(s);const n=newSave();this.mute=1;S={...n,...s,free:{...n.free,...s.free},set:S.set};if(!CID[S.sel])S.sel='rhen';save();this.mute=0},
   // nhận bản trên máy chủ: máy này chưa đổi gì thì lấy luôn, có đổi thì gộp
-  take(j,fresh){const dirty=!fresh&&this.d,sameV=j.v===this.v;this.u={name:j.name,r:j.r,a:j.a,g:j.g|0,x:j.x|0,ml:j.ml,ps:j.ps,tr:j.tr||{},fp:j.fp};this.off=0;if(!dirty)this.put(j.save);else if(!sameV)this.put(mergeS(this.pack(),j.save));this.v=j.v;if(dirty||RKG)this.mark();this.keep();setHall();TRI.fix()},
+  take(j,fresh){const dirty=!fresh&&this.d,sameV=j.v===this.v;this.u={name:j.name,r:j.r,a:j.a,g:j.g|0,x:j.x|0,ml:j.ml,ps:j.ps,tr:j.tr||{},fp:j.fp};this.off=0;if(!dirty)this.put(j.save);else if(!sameV)this.put(mergeS(this.pack(),j.save));this.v=j.v;const g10=(j.x|0)>=VIPT[10]&&!S.own.lucien&&CID.lucien;if(g10){S.own.lucien=1;save();toast('Quà VIP 10: hoàng tử Lucien Grata đã về đội của bạn')}if(dirty||RKG||g10)this.mark();this.keep();setHall();TRI.fix()},
   // mỗi lần game lưu xuống máy thì hẹn đẩy lên máy chủ
   mark(){if(!this.u||this.mute)return;this.d=1;this.keep();if(!this.tm)this.tm=setTimeout(()=>{this.tm=0;this.push()},max(12e3,7e4-(Date.now()-this.lt)))},
   async push(end){if(!this.u||!this.d||this.bz)return;this.bz=1;this.d=0;this.lt=Date.now();const j=await this.api('save',{v:this.v,save:this.pack(),end:end?1:0},{keep:end});this.bz=0;

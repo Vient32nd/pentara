@@ -27,5 +27,7 @@ const D12={ // id:[khung dáng, độ dữ, lơ lửng, bộ động tác nền,
  auco:['octavia',.10,0,'staff',['callR','spinL','cutR','ucmbR',['thrR','spinR','fallR']],'flap',[-.05,.02,0],[-.06,.04,0]],
  lacviet:['seiran',.32,0,'sword',['gndR','cutR','spinL','ucmbR',['cutR','spinR','fallR']],'star',[-.04,.02,.02],[-.05,.05,0]],
  thessaly:['seiran',.26,.12,'sword',['cutR','spinL','callL','ucmbR',['cutR','spinR','fallR']],'flap',[-.05,.03,0],[-.06,.05,-.03]],
+ lucien:['seiran',.22,.08,'sword',['cutR','spinL','callL','ucmbR',['cutR','spinR','thrL']],'star',[-.03,.02,.02],[-.04,.04,0]],
+ soren:['seiran',.34,.02,'heavy',['cutR','spinL','rushR','ucmbR',['cutR','spinR','fallR']],'flap',[-.05,.03,0],[-.06,.05,-.03]],
  balgor:['theron',.55,0,'heavy',['gndR','rushR','roar','ugndR',['jabR','jabL','fallR']],'roar',[.06,.02,0],[-.05,.02,0]]};
 {const add=(a,b)=>(a||[0,0,0]).map((v,i)=>v+(b[i]||0)),cp=o=>JSON.parse(JSON.stringify(o));for(const id in D12){const[b,md,hv,mb,mo,sn,dc,dh]=D12[id],s=cp(STN[b]),p=cp(POSE[b]);delete s.hov;if(hv)s.hov=hv;for(const k of['i','c','r'])if(s[k]&&s[k].chest){s[k].chest=add(s[k].chest,dc);s[k].head=add(s[k].head,dh)}for(const k in p)if(p[k]&&p[k].chest){p[k].chest=add(p[k].chest,dc);p[k].head=add(p[k].head,dh);if(id!=='brynhild')delete p[k].wg}STN[id]=s;POSE[id]=p;MOOD[id]=md;MOA[id]=mo;if(mb)MBS[id]=mb}}

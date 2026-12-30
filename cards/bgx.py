@@ -361,4 +361,21 @@ def thessaly():  # điện ngai đổ nát dưới nhật thực đỏ, cửa v�
         x,y,z,a=g.uniform(0,840),g.uniform(20,1060),g.uniform(14,46),g.uniform(0,TAU);c,s_=math.cos(a),math.sin(a);P=[(px*c-py*s_,px*s_+py*c) for px,py in((0,-1),(.17,-.55),(.21,0),(.13,.55),(0,.95),(-.13,.55),(-.20,0),(-.14,-.6))]
         m=mk(poly([(x+z*p[0],y+z*p[1]) for p in P]));b.over(m,'#0a0205' if i%2 else '#8a0c18',.95);b.add(np.clip(m-gb(m,2.4),0,1),'#ff5a4a',.7)
     b.add(np.exp(-((Y-1040)/120.)**2)*(.4+.6*noise(44,(4,9),4)),'#c01020',.5);motes(b,110,7,'#ff8a6a');b.save('thessaly')
+def lucien():  # đại sảnh xứ Grata lúc sáng sớm: vòm trắng ngà, cột mạ vàng, nắng rọi, cờ đỏ thẫm
+    b=I('#6a5430','#1a1424');g=rg(41);cx=420;n=noise(61,(5,6),5)
+    b.glow(cx,300,520,'#ffd878',.85);rays(b,cx,120,20,'#fff0c0',.55,1400,seed=9);b.add(np.clip(n-.45,0,1)*1.6*np.clip(1-Y/800,0,1),'#fff0d0',.35)
+    for i in range(5):arch(b,cx,1130,150+i*68,620+i*30,'#ffe2a0',.30,8-i)
+    for x,w,t in((40,54,110),(800,54,110),(150,30,300),(690,30,300)):pillar(b,x,w,t,'#2a2030','#ffd070',1 if x<420 else -1)
+    for sx in(-1,1):
+        x=cx+sx*300;m=mk(poly([(x-46,0),(x+46,0),(x+46,470),(x,420),(x-46,470)]));b.over(m,'#5a0e1c',.92);b.add(m*(np.cos((X-x)*.09)*.5+.5)**3,'#c02438',.5)
+        t=mk(poly([(x-18,150),(x-9,185),(x,140),(x+9,185),(x+18,150),(x+14,215),(x-14,215)]));b.over(t,'#f0c860',1.)
+    b.add(np.exp(-((Y-1000)/90.)**2),'#ffd890',.35);motes(b,110,11,'#fff0c0');fade(b,.45);b.save('lucien')
+def soren():  # đêm tím: trăng khuyết lớn, vết chém chéo trời, sương tím bốc từ dưới lên
+    b=I('#1c0a38','#05020c');g=rg(43);cx,cy=420,330;n=noise(63,(8,5),6);n2=noise(64,(10,6),5)
+    b.glow(cx,cy,540,'#7a20e0',.75)
+    d=np.hypot(X-cx,Y-cy);d2=np.hypot(X-cx-84,Y-cy+52);moon=np.clip((250-d)/3,0,1)*np.clip((d2-232)/3,0,1);b.add(moon+gb(moon,26)*1.2,'#e6c8ff',.95)
+    for x0,y0,x1,y1,w,k in((40,880,800,90,9,1.3),(100,980,830,330,4,.9),(-20,560,520,40,3,.7)):
+        L=math.hypot(x1-x0,y1-y0);u=((X-x0)*(x1-x0)+(Y-y0)*(y1-y0))/L**2;dd=np.abs((X-x0)*(y1-y0)-(Y-y0)*(x1-x0))/L;m=np.exp(-dd/(w*np.clip(np.sin(np.clip(u,0,1)*math.pi),.02,1)))*(u>0)*(u<1);b.add(m+gb(m,10)*.8,'#c060ff',k)
+    b.add(np.clip(n-.46,0,1)*2.6*np.clip((Y-420)/600,0,1),'#9a30f0',.8);b.add(np.clip(n2-.55,0,1)*2.4*np.clip((Y-200)/700,0,1),'#ff60d0',.45)
+    motes(b,130,13,'#d8a0ff');fade(b,.4);b.save('soren')
 for f in sys.argv[1:] or['evander','caelan','orion','bodhi']:globals()[f]()
