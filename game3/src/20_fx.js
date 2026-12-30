@@ -62,6 +62,6 @@ const PXF={sv:null,rb:0,gp:null,upd(dt){const k=1-Math.exp(-dt*7),v=GU.sv.value,
 const SWV=[];// các sóng đang chạy: vị trí thế giới
 function wave(p,str=.6,rad=8,dur=.6){if(SWV.length>4)SWV.shift();SWV.push({p:p.clone(),s:str,r:rad,d:dur,t:0})}
 function waveUpd(dt){G.ink=max(0,(G.ink||0)-dt);if(GU.ink)GU.ink.value=lerp(GU.ink.value,G.ink>.35?1:0,1-Math.exp(-dt*(G.ink>.35?3.2:6)));const a=GU.sw.value;GU.asp.value=innerWidth/innerHeight;for(let i=SWV.length-1;i>=0;i--)if((SWV[i].t+=dt)>SWV[i].d)SWV.splice(i,1);for(let i=0;i<5;i++){const w=SWV[i];if(!w){a[i].w=0;continue}_v.copy(w.p).applyMatrix4(camera.matrixWorldInverse);if(_v.z>-.4){_v.set(0,0,0)}else _v.applyMatrix4(camera.projectionMatrix);const k=w.t/w.d,ds=max(1.5,w.p.distanceTo(camera.position)),R=w.r*ease(k)/ds/Math.tan(camera.fov*PI/360)*.5;a[i].set(_v.x*.5+.5,_v.y*.5+.5,min(1.6,R),w.s*(1-k)**1.3*S.set.shake)}}
-let shF=0;function draw(){lodUpd(camera);{const m=renderer.shadowMap,h=G.mode&&(RS.k<1||Q.lv<2);m.autoUpdate=!h;if(h&&(shF^=1))m.needsUpdate=true}if(composer){rp.scene=scene;rp.camera=camera;composer.render()}else renderer.render(scene,camera);pinP()}
+let shF=0;function draw(){lodUpd(camera);{const m=renderer.shadowMap,h=G.mode&&(RS.k<1||Q.lv<2);m.autoUpdate=!h;if(h&&(shF^=1))m.needsUpdate=true}if(composer){rp.scene=scene;rp.camera=camera;composer.render()}else renderer.render(scene,camera);if(G.mode||PIP.vis)PIP.draw();pinP()}
 addEventListener('resize',()=>setupComposer());
 

@@ -4,7 +4,7 @@ const ESC={h:'',no:/^(menu|boot|load|auth)$/,
   pop(){let r=null;for(const d of $$('[role=dialog]')){if(/^(pkP|trPop|tuI)$/.test(d.id)||!d.getClientRects().length)continue;const L=[...d.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length),b=L.find(b=>b.getAttribute('aria-label')==='Đóng')||L.find(b=>/^(Đóng|Hủy|Huỷ|Để sau|OK|Nhận|Xong)$/i.test(b.textContent.trim()))||(L.length===1?L[0]:null);if(b)r=b}return r},
   // việc phím Esc sẽ làm ngay lúc này: [nhãn, hàm, khoá]
   now(){if(G.mode){if(G.phase==='end'||PK.on)return null;if(G.ui&&G.mode!=='train'&&G.mode!=='tut')return['Đóng',null];if(G.pz)return['Chơi tiếp',null];if(G.mode==='rank')return['Đấu hạng không tạm dừng được',()=>this.deny(),1];if(G.mode==='pal')return['Mở menu',null];return[NP.on?'Mở menu':'Tạm dừng',null]}
-    if(PK.on)return null;const b=this.pop();if(b)return['Đóng',()=>b.click()];
+    if(PK.on||!$('#dyR').hidden&&$('#dyO').disabled)return null;const b=this.pop();if(b)return['Đóng',()=>b.click()];
     if(cur==='open')return OP?[OP.done<OP.cards.length?'Mở nhanh':'Quay lại',bkGo]:null;if(cur==='summon')return $('#sBtns').hidden?null:['Về sảnh',bkGo];if(cur==='result')return['Về sảnh',bkGo];
     if(this.no.test(cur))return null;return cur==='detail'?['Quay lại',()=>go('roster')]:['Về sảnh',()=>go('menu')]},
   deny(){const e=$('#escH');if(!e)return;if(IN.touch){toast('Đấu hạng không tạm dừng được');return}clearTimeout(this.t);e.classList.add('hot');this.t=setTimeout(()=>e.classList.remove('hot'),2600)},
