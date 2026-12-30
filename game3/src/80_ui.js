@@ -247,9 +247,12 @@ function bind(){guardUI();const on=(s,f)=>$(s).addEventListener('click',f);uiEl.
 function towerGo(i){const T=TOWER[i];startMatch({mode:'tower',pk:1,me:S.sel,foe:T.foe,map:T.map,diff:T.diff,lv:T.lv,floor:i})}
 
 /* ============================================================ VÒNG LẶP CHÍNH */
-let last=0,acc=0,fr=0;const TEST=window.__TEST;
+let last=0,acc=0,fr=0;
+// rời cửa sổ: sảnh và trận với máy gần như dừng hẳn, đấu với người thật vẫn chạy nhưng vẽ thưa lại
+const IDL={t:0,l:0,skip(n){if(window.__TEST||document.hasFocus()){this.t=0;return false}this.t=this.t||n;if(n-this.t<2500)return false;const pv=G.cfg&&G.cfg.pv&&G.mode;if(G.mode&&G.mode!=='rank'&&!pv&&G.phase==='fight'&&!G.paused&&!mobile&&n-this.t<2700)pause(true);const g=pv?48:G.mode?200:260;if(n-this.l<g)return true;this.l=n;return false}};
+const TEST=window.__TEST;
 function tick(dt){uT.value+=dt;if(G.mode){if(G.phase!=='end')game(dt)}else if(LB.on)lobby(dt)}
-function loop(n){requestAnimationFrame(loop);if(TEST&&TEST.hold)return;const raw=(n-last)/1000;last=n;const dt=min(.045,max(.001,raw));tick(dt);if(G.mode?cur!=='load':LB.on&&!(LB.mode==='none'&&!G.flash&&!TEST))draw();
+function loop(n){requestAnimationFrame(loop);if(TEST&&TEST.hold)return;if(IDL.skip(n))return;const raw=(n-last)/1000;last=n;const dt=min(.045,max(.001,raw));tick(dt);if(G.mode?cur!=='load':LB.on&&!(LB.mode==='none'&&!G.flash&&!TEST))draw();
   if(G.mode?G.phase==='fight':cur==='menu')RS.tick(raw)}
 const UIA=["art/ui-ico.webp","art/ui-vra.webp","art/ui-var.webp","art/ui-vto.webp","art/ui-vex.webp","art/ui-vtr.webp","art/ui-vip.webp","art/ui-relic.webp","art/ui-st.webp","art/ui-top.webp","art/ui-gb1l.webp","art/ui-gb2l.webp","art/ui-gb2d.webp","art/ui-gfrd.webp","art/ui-dl.webp","art/ui-logo.webp"],UIK=[],imgR=(u,n=0)=>new Promise(r=>{const m=new Image(),k=setTimeout(()=>{m.onload=m.onerror=null;no()},9000),no=()=>{clearTimeout(k);n<4?setTimeout(()=>(n>1?fetch(u,{cache:"reload"}).catch(()=>{}):Promise.resolve()).then(()=>imgR(u,n+1)).then(r),300*2**n):r(0)};m.onload=()=>{clearTimeout(k);UIK.push(m);r(1)};m.onerror=no;m.src=u}),uiReady=Promise.all(UIA.map(u=>imgR(u)));
 async function boot(){try{S=noRk(S);const bar=p=>$('#bootBar').style.width=p+'%';NET.pre();if(NET.on&&!NET.tk)LB.want=pick(['drake','valdemar','vesper','astraea','equinox','kairon']);loadHero(LB.want||S.sel).catch(()=>{});initTex();bar(12);try{await loadFxTex()}catch(e){await wait(700);await loadFxTex()}TX.hall=await new Promise(r=>{const m=new Image();m.onload=()=>{const t=new THREE.Texture(m);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;r(t)};m.onerror=()=>r(TX.noise);m.src=hallUrl(hallId())});bar(18);PA=new Parts(4200,true);PS=new Parts(900,false);setQ();bar(30);await wait(20);try{await Promise.race([document.fonts.ready,wait(700)])}catch(e){}

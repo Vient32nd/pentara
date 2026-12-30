@@ -530,4 +530,55 @@ def linnea():  # nhà hát dưới trăng: màn nhung, khuông nhạc sáng, n�
         x=30+i*64+g.uniform(-14,14);y=430+int(g.integers(5))*30+95*math.sin(x/210.+.6);b.add(np.clip((1-np.hypot((X-x)*.92+(Y-y)*.38,(Y-y)*1.4-(X-x)*.2)/15)*8,0,1),'#fff4e0',1.);seg_(b,x+13,y-4,x+13,y-78,2.6,'#fff4e0',1.,False)
         if i%2:seg_(b,x+13,y-78,x+36,y-46,3,'#fff4e0',1.,False)
     motes(b,130,47,'#ffe0ff');fade(b,.45);b.save('linnea')
+def severin():  # lâu đài dưới trăng máu, dơi, cửa sổ nhọn
+    b=I('#6a0c1c','#0c0206');g=rg(76);cx,cy=420,310;n=noise(77,(6,6),6);d=np.hypot(X-cx,Y-cy);b.glow(cx,cy,540,'#ff3040',.8);b.add(np.clip((250-d)/3,0,1)*(.7+.4*n),'#ff8a70',.95);b.add(np.clip(n-.48,0,1)*2.6*np.clip((700-Y)/500,0,1),'#a01828',.6)
+    for x,w,h in((90,84,520),(230,46,380),(610,52,410),(752,88,560),(-10,50,330),(860,50,350)):
+        y=1120-h;b.over(mk(poly([(x-w*.5,H+20),(x-w*.5,y),(x-w*.62,y),(x,y-w*1.7),(x+w*.62,y),(x+w*.5,y),(x+w*.5,H+20)])),'#160408',1.)
+        for k in range(3):q=y+50+k*84;b.add(mk(poly([(x-w*.12,q+36),(x-w*.12,q+8),(x,q-10),(x+w*.12,q+8),(x+w*.12,q+36)])),'#ff8a40',.95)
+    b.over(mk(poly([(-10,H+20),(-10,930),(850,930),(850,H+20)])),'#100306',1.)
+    for i in range(15):
+        x,y,r,a=g.uniform(60,780),g.uniform(60,520),g.uniform(9,24),g.uniform(-.3,.3);T=lambda u,v:(x+r*(u*math.cos(a)-v*math.sin(a)),y+r*(u*math.sin(a)+v*math.cos(a)));b.over(mk(poly([T(0,.35),T(-.5,.05),T(-1.,.35),T(-1.7,.0),T(-1.,-.5),T(-.3,-.15),T(-.15,-.4),T(0,-.2),T(.15,-.4),T(.3,-.15),T(1.,-.5),T(1.7,0),T(1.,.35),T(.5,.05)])),'#120206',1.)
+    motes(b,130,49,'#ff8070');fade(b,.45);b.save('severin')
+def cassius():  # nhà ngục chìm: vòm đá, ánh nước xanh, xích treo
+    b=I('#1c5a52','#030c0c');g=rg(77);cx=420;n=noise(78,(4,9),6);b.glow(cx,360,500,'#80ffd8',.75)
+    for k in range(9):x=40+k*95+g.uniform(-24,24);b.add(np.exp(-((X-x-(Y*.16))/26.)**2)*np.clip(1-Y/900,0,1)*(.5+.7*n),'#a0ffe8',.34)
+    q=np.where(Y<430,np.hypot(X-cx,Y-430),np.abs(X-cx));b.over(np.clip((q-330)/3,0,1),'#0a1c1c',1.);b.over(np.clip((15-np.abs(q-336))/2,0,1),'#2a5a50',1.)
+    for i in range(16):
+        a=math.pi*(1+i/15);seg_(b,cx+math.cos(a)*324,430+math.sin(a)*324,cx+math.cos(a)*352,430+math.sin(a)*352,2.4,'#061212')
+    for k in range(7):x=cx-270+k*90;b.over(np.clip((8-np.abs(X-x))/2,0,1)*np.where(Y>150+.0028*(x-cx)**2,1,0)*.85,'#0c2420',1.)
+    for x,L in((120,520),(205,360),(640,420),(735,560)):
+        for k in range(int(L/34)):y=k*34;hw=11. if k%2 else 4.5;b.over(np.clip((3.6-np.abs(np.hypot((X-x)/hw,(Y-y)/21.)*11-11)),0,1),'#8ac8b0',.9)
+    for i in range(46):x,y,r=g.uniform(60,780),g.uniform(60,1050),g.uniform(3,13);b.add(np.clip((1.6-np.abs(np.hypot(X-x,Y-y)-r)),0,1),'#d0fff0',.7)
+    motes(b,90,51,'#a0ffe0');fade(b,.45);b.save('cassius')
+def thalia():  # rạn san hô, tia nắng xuyên nước, vỏ sò lớn
+    b=I('#2ab8b8','#04242c');g=rg(78);cx=420;n=noise(79,(4,8),6);b.glow(cx,120,560,'#e0fff8',.8)
+    for k in range(10):x=20+k*88;b.add(np.exp(-((X-x-(Y*.20-60))/(22.+Y*.02))**2)*np.clip(1-Y/980,0,1)*(.4+.7*n),'#f0fff8',.32)
+    cy=620;t=np.arctan2(X-cx,cy-Y);d=np.hypot(X-cx,Y-cy);R=430*(1+.035*np.cos(t*22))*(np.abs(t)<1.42);b.over(np.clip((R-d)/3,0,1)*.92,'#ffc8b4',1.);b.over(np.clip((R-d)/3,0,1)*np.clip(np.cos(t*22)*-1.6-.3,0,1),'#e88a78',.55);b.add(np.clip((R-d)/3,0,1)*np.exp(-d/190.),'#fff4e8',.7)
+    def cor(x,y,l,a,w,c,dep):
+        x1,y1=x+math.sin(a)*l,y-math.cos(a)*l;seg_(b,x,y,x1,y1,w,c)
+        if dep:
+            for k in(-1,1):cor(x1,y1,l*.72,a+k*g.uniform(.25,.55),w*.74,c,dep-1)
+    for x,l,c in((60,130,'#ff6a5a'),(165,86,'#ff9a50'),(770,140,'#e84a78'),(670,92,'#ff8a70'),(300,60,'#c84a90'),(560,62,'#ff6a5a')):cor(x,1090,l,0,17,c,4)
+    for i in range(60):x,y,r=g.uniform(20,820),g.uniform(40,1080),g.uniform(3,14);b.add(np.clip((1.6-np.abs(np.hypot(X-x,Y-y)-r)),0,1),'#ffffff',.8)
+    fade(b,.4);b.save('thalia')
+def barnaby():  # trời giấy gấp: mây giấy xếp lớp, mặt trời đỏ, đàn hạc
+    b=I('#8ad0f0','#f0dcc0');g=rg(79);cx=420;b.over(np.clip((215-np.hypot(X-cx,Y-330))/2,0,1),'#f05a44',1.)
+    for i in range(24):
+        a=i/24*2*math.pi
+        if i%2==0:b.over(mk(poly([(cx+math.cos(a)*226,330+math.sin(a)*226),(cx+math.cos(a+.13)*226,330+math.sin(a+.13)*226),(cx+math.cos(a+.17)*900,330+math.sin(a+.17)*900),(cx+math.cos(a-.04)*900,330+math.sin(a-.04)*900)])),'#c8ecfa',.38)
+    for k,(base,c) in enumerate(((560,'#fff8ec'),(700,'#ffe0c4'),(830,'#f8a890'),(960,'#d86a58'))):
+        x=np.arange(X.shape[1]);p=150.-k*8;u=(x+k*57)%p/p;h=base-(78-6*k)*np.sqrt(np.clip(1-(2*u-1)**2,0,1));yy=np.broadcast_to(h[None],Y.shape);b.over(np.clip((yy+0-Y+16)/16,0,1)*np.clip((Y-yy+16)/16,0,1)*.32,'#5a3020',1.);b.over(np.clip((Y-yy)/2,0,1),c,1.)
+    for i in range(17):
+        x,y,r,a=g.uniform(40,800),g.uniform(40,620),g.uniform(20,46),g.uniform(-.4,.4);T=lambda u,v:(x+r*(u*math.cos(a)-v*math.sin(a)),y+r*(u*math.sin(a)+v*math.cos(a)));w=['#ffffff','#fff0dc','#ff8a74'][i%3]
+        b.over(mk(poly([T(0,.1),T(-1.25,-.8),T(-.35,.25)])),w,1.);b.over(mk(poly([T(0,.1),T(1.1,-1.0),T(.35,.25)])),w,1.);b.over(mk(poly([T(-.35,.25),T(0,.1),T(.35,.25),T(0,.55)])),'#e0c8b0',1.);b.over(mk(poly([T(.3,.25),T(1.15,-.15),T(1.45,.08),T(1.12,.0)])),w,1.);b.over(mk(poly([T(-.3,.25),T(-1.2,.15),T(-.1,.45)])),w,1.)
+    b.a=b.a*.80;motes(b,50,53,'#ffffff');fade(b,.3);b.save('barnaby')
+def ottilie():  # rừng nấm khổng lồ phát sáng lúc chạng vạng
+    b=I('#4a7a50','#0a1a10');g=rg(80);cx=420;n=noise(80,(5,6),6);b.glow(cx,360,540,'#ffe8a0',.9);rays(b,300,-60,16,'#fff4c0',.28,1400,seed=18)
+    for x,w in((30,46),(150,28),(700,30),(815,52),(560,18),(270,18)):b.over(np.clip((w*(1+np.clip((Y-900)/420,0,1))-np.abs(X-x-14*np.sin(Y/150.+x)))/3,0,1),'#1c2c18' if w>40 else '#2c4424',.95)
+    def mus(x,y,s,c,al=1.):
+        b.over(mk(poly([(x-s*.13,y),(x-s*.09,y-s*.9),(x+s*.09,y-s*.9),(x+s*.15,y)])),'#f0dcb8',al);dx=(X-x)/(s*.72);cap=np.clip((np.sqrt(np.clip(1-dx**2,0,1))*s*.62-(y-s*.78-Y))/2.,0,1)*np.clip((y-s*.78+s*.08*np.cos(dx*3)-Y)/2+1,0,1)*(np.abs(dx)<1);b.over(cap,c,al);b.add(cap*np.clip((y-s*1.1-Y)/(s*.4),0,1),'#ffd8b0',.4)
+        for k in range(7):b.over(np.clip((s*g.uniform(.04,.08)-np.hypot(X-x-g.uniform(-.45,.45)*s,Y-y+s*g.uniform(.9,1.2)))/1.5,0,1),'#fff4dc',.95*al)
+        b.glow(x,y-s*.7,s*.7,'#ffd080',.22)
+    for a in((120,840,150,'#b8583c'),(720,820,170,'#4a88b8'),(60,1000,240,'#d8442c'),(790,1010,260,'#d8442c'),(230,980,120,'#5a9ad0'),(620,960,110,'#e87a40')):mus(*a)
+    b.over(np.clip((Y-1010-14*np.sin(X/60.)-10*n)/6,0,1),'#16280f',1.);motes(b,200,55,'#e8ffa0');fade(b,.42);b.save('ottilie')
 for f in sys.argv[1:] or['evander','caelan','orion','bodhi']:globals()[f]()

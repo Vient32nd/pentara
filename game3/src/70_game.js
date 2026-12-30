@@ -145,15 +145,17 @@ const side=()=>G.cfg.pv&&!NP.host?-1:1;
 function loadErr(e){console.error(e);toast('Trận tải bị lỗi, đang đưa bạn về sảnh');save();setTimeout(()=>location.reload(),1500)}
 function startMatch(cfg){if(!cfg.pk)return startMatch0(cfg).catch(loadErr);return PK.run(cfg).then(c=>{if(!c)return;return startMatch0(c)}).catch(e=>{PK.end();loadErr(e)}).finally(()=>{$('#pkP').hidden=true})}
 // diễn tập ngầm mọi chiêu của hai tướng để dịch sẵn hiệu ứng, xong dọn sạch
-async function rehearse(cfg,bar){if(cfg.mode==='ex'||cfg.mode==='pal'||!composer||Q.lv<1)return;const key=[cfg.me,cfg.foe].map(x=>x+Q.lv).filter(x=>!RHD.has(x));if(!key.length)return;const t0=performance.now(),sv={p:Snd.p,say:Snd.say,dk:Music.duck,ev:QT.ev,st:window.setTimeout,np:NP.put,ph:G.phase,mode:G.mode,tick:W.tick.length},kids=new Set(scene.children);let F=[];
+async function rehearse(cfg,bar){if(cfg.mode==='ex'||cfg.mode==='pal')return;const key=[cfg.me,cfg.foe].map(x=>x+Q.lv).filter(x=>!RHD.has(x));if(!key.length)return;const t0=performance.now(),sv={p:Snd.p,say:Snd.say,dk:Music.duck,ev:QT.ev,st:window.setTimeout,np:NP.put,ph:G.phase,mode:G.mode,tick:W.tick.length},kids=new Set(scene.children);let F=[];
   try{G.reh=1;Snd.p=Snd.say=()=>{};Music.duck=()=>{};QT.ev=()=>{};NP.put=()=>{};G.mode='train';G.trainAI=false;G.phase='fight';G.paused=false;G.ui=0;G.hs=G.slow=0;G.stop=G.cine=null;
     F=[mkF(CID[cfg.me],{isP:1}),mkF(CID[cfg.foe],{})];G.f=F;resetF(F[0],1);resetF(F[1],-1);F[0].pos.set(0,W.ground(0,5,60),5);F[1].pos.set(0,W.ground(0,-5,60),-5);F[0].yaw=0;F[1].yaw=PI;for(const f of F){f.hp=f.max=1e9;f.en=100}camera.position.set(9,6,13);camera.lookAt(0,1.2,0);camera.updateMatrixWorld();mkVM(cfg.me);
     const st=n=>{window.setTimeout=()=>0;try{for(let i=0;i<n;i++){uT.value+=.066;G.hs=G.slow=0;G.cine=null;for(const f of F){f.hp=1e9;f.dead=false}try{game(.066)}catch(e){}if(i%3===2){scene.updateMatrixWorld();warmC(scene).catch(()=>{})}}}finally{window.setTimeout=sv.st}};
+    // vẽ thật vào một khung tí hon: đẩy luôn hình khối và ảnh hiệu ứng lên card đồ họa, vào trận khỏi khựng
+    const tiny=new THREE.WebGLRenderTarget(96,54,{type:THREE.HalfFloatType}),shot=()=>{const o=renderer.getRenderTarget();try{renderer.setRenderTarget(tiny);renderer.render(scene,camera)}catch(e){}finally{renderer.setRenderTarget(o)}};sv.tiny=tiny;
     const all=[];for(const f of F)for(const k of['b','q','e','r',...xsOf(f.ch),'u'])if(f.ch[k]&&f.ch[k].f)all.push([f,k]);
-    for(let i=0;i<all.length&&performance.now()-t0<1500;i++){const[f,k]=all[i];f.st={};f.cast=null;f.stf=0;window.setTimeout=()=>0;try{f.ch[k].f(f)}catch(e){}finally{window.setTimeout=sv.st}st(9);bar(72+20*(i+1)/all.length);await wait(0)}
-    for(let i=0;i<10&&performance.now()-t0<1900;i++){st(9);await wait(0)}
+    for(let i=0;i<all.length&&performance.now()-t0<4200;i++){const[f,k]=all[i];f.st={};f.cast=null;f.stf=0;window.setTimeout=()=>0;try{f.ch[k].f(f)}catch(e){}finally{window.setTimeout=sv.st}st(5);shot();st(4);shot();bar(72+20*(i+1)/all.length);await wait(0)}
+    for(let i=0;i<8&&performance.now()-t0<5000;i++){st(9);shot();await wait(0)}
     for(const x of key)RHD.add(x)
-  }catch(e){console.warn('rehearse',e)}finally{window.setTimeout=sv.st;Snd.p=sv.p;Snd.say=sv.say;Music.duck=sv.dk;QT.ev=sv.ev;NP.put=sv.np;
+  }catch(e){console.warn('rehearse',e)}finally{sv.tiny&&sv.tiny.dispose();window.setTimeout=sv.st;Snd.p=sv.p;Snd.say=sv.say;Music.duck=sv.dk;QT.ev=sv.ev;NP.put=sv.np;
     for(const x of G.ents)try{x.kill&&x.kill()}catch(e){}for(const f of F)try{for(const d of[...f.decoys])d.pop();if(f.J0&&f.J!==f.J0)f.J0.free();f.J.free();f.kj&&f.kj.free()}catch(e){}if(VM){camera.remove(VM.g);VM.J.free();VM=null}
     for(const e of FX.list)FX.kill(e.m);FX.list=[];for(const l of FX.lights){l.t=0;l.o.intensity=0}PA.c=PS.c=0;for(const o of[...scene.children])if(!kids.has(o))FX.kill(o);
     W.tick.length=sv.tick;G.ents=[];G.proj=[];G.f=[];G.phase=sv.ph;G.mode=sv.mode;G.stop=G.cine=G.flash=G.cam=null;G.roll=0;PXF.off();G.hs=G.slow=G.dark=G.blood=G.warp=0;shk=0;G.reh=0;for(const[k,v]of[['sat',1],['ta',0],['chr',0],['fa',0],['blur',0],['warp',0]])if(GU[k])GU[k].value=v}

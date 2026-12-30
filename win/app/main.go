@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	version  = "1.0"
+	version  = "1.1"
 	home     = "https://pentara-arena.vercel.app/"
 	title    = "Pentara"
 	wv2Page  = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
@@ -192,13 +192,28 @@ func accel(vk uint) bool {
 
 const wmFull = 0x8000 + 1
 
+var asleep bool
+
 func wndProc(h uintptr, m uint32, wp, lp uintptr) uintptr {
 	switch m {
 	case wmFull:
 		setFull(!full)
 		return 0
 	case 0x0005: // WM_SIZE
-		if ready && wp != 1 {
+		if ready {
+			if wp == 1 { // thu nhỏ: ngừng vẽ, trả máy cho việc khác
+				if !asleep {
+					asleep = true
+					_ = web.Hide()
+					pSetExecState.Call(0x80000000)
+				}
+				return 0
+			}
+			if asleep {
+				asleep = false
+				_ = web.Show()
+				pSetExecState.Call(0x80000000 | 0x00000002 | 0x00000001)
+			}
 			web.Resize()
 		}
 		if !full && (wp == 0 || wp == 2) && ready {
@@ -399,4 +414,5 @@ func main() {
 		pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
 		pDispatchMessage.Call(uintptr(unsafe.Pointer(&m)))
 	}
+	os.Exit(0) // tắt là tắt hẳn, không để tiến trình nào nằm lại
 }

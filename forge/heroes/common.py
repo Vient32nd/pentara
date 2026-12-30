@@ -15,7 +15,7 @@ def nothigh(p,b,top=.05,bot=.05):
     """bỏ phần đùi nằm khuất trong áo dài để vải không bị đùi đâm xuyên"""
     J=b.j;c=p.v[p.t].mean(1);k=~((c[:,1]<J['thL'][1]-top)&(c[:,1]>J['knL'][1]-bot)&(abs(c[:,0])<.29));p.t=p.t[k];p.m=np.asarray(p.m)[k];return p
 HID=['']
-HATS={'gideon','alistair','nell','isolde','cornelius','maren','bram','vesper'}
+HATS={'ottilie','gideon','alistair','nell','isolde','cornelius','maren','bram','vesper'}
 SLICK={'kairon':0,'silas':0,'balgor':0,'bodhi':0,'drake':0}   # vuốt ngược ra sau
 SPIKY=set();LIFTY={'phaedra','hugo','blaise','varek','orion','tobias','rowan','bastian'}      # ngọn tóc hất mạnh hơn
 def _sl(a,b,t):
