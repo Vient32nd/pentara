@@ -782,4 +782,67 @@ def jasper():  # nhà kính đêm: khung sắt, cây bắt mồi khổng lồ, d
         x=20+k*115;L=g.uniform(90,300)
         for i in range(int(L/26)):yy=i*26;b.over(np.clip((1-np.hypot((X-x-12*math.sin(i)-(9 if i%2 else -9))/15,(Y-yy)/9))*8,0,1),['#2c7a24','#4aa832'][i%2],1.)
     motes(b,190,87,'#f0ffa0');fade(b,.44);b.save('jasper')
+def rot_(x,y,r,t):return lambda u,v:(x+r*(u*math.cos(t)-v*math.sin(t)),y+r*(u*math.sin(t)+v*math.cos(t)))
+def corne():  # sảnh khách sạn vô tận: cửa nối cửa, thảm đỏ, cửa bay lơ lửng
+    b=I('#6a1828','#120408');g=rg(111);cx=420
+    for i in range(11):
+        k=(1-i/11.)**1.7;w=400*k+34;y0=330-330*k;h=300*k+70;c=['#7a2434','#4a1420'][i%2]
+        b.over(mk(poly([(cx-w-26*k,Y.max()+20 if i==0 else 420+h*1.9),(cx-w-26*k,y0+20),(cx-w*.6,y0-30*k),(cx+w*.6,y0-30*k),(cx+w+26*k,y0+20),(cx+w+26*k,Y.max()+20 if i==0 else 420+h*1.9)])),'#e8b860',.95);b.over(mk(poly([(cx-w,1200),(cx-w,y0+26),(cx-w*.58,y0-16*k),(cx+w*.58,y0-16*k),(cx+w,y0+26),(cx+w,1200)])),c,1.)
+    b.glow(cx,430,230,'#ffc878',.55);b.over(mk(poly([(cx-20,520),(cx+20,520),(cx+260,1140),(cx-260,1140)])),'#b01c34',1.)
+    for s_ in(-1,1):b.over(mk(poly([(cx+s_*15,520),(cx+s_*18,520),(cx+s_*232,1140),(cx+s_*212,1140)])),'#ffd070',1.)
+    def dr(x,y,r,t,c,o):
+        T=rot_(x,y,r,t);b.over(mk(poly([T(-.62,-1.1),T(.62,-1.1),T(.62,1.05),T(-.62,1.05)])),'#e8b860',1.);b.over(mk(poly([T(-.5,-.98),T(.5,-.98),T(.5,1.02),T(-.5,1.02)])),'#fff0b8',1.);px,py=T(0,0);b.glow(px,py,r*1.5,'#ffc860',.55)
+        b.over(mk(poly([T(-.5,-.98),T(-.5+o,-.98+.16*(1-o)),T(-.5+o,1.02+.18*(1-o)),T(-.5,1.02)])),c,1.);q=T(-.5+o*.86,.1);b.over(np.clip((r*.06-np.hypot(X-q[0],Y-q[1]))/1.5,0,1),'#ffd070',1.)
+        for v0,v1 in((-.78,-.12),(.12,.80)):b.over(mk(poly([T(-.5+o*.18,v0),T(-.5+o*.74,v0+.04),T(-.5+o*.74,v1+.04),T(-.5+o*.18,v1)])),'#1c060c',.35)
+    for a in((100,250,92,-.22,'#1c5478',.62),(738,210,86,.24,'#1f6a48',.55),(70,610,110,.14,'#6a3a8a',.68),(775,570,112,-.16,'#8a2436',.60),(150,930,104,-.10,'#1f6a48',.58),(705,930,108,.12,'#1c5478',.62)):dr(*a)
+    motes(b,150,91,'#ffe8b0');fade(b,.42);b.a=b.a*.85;b.save('corne')
+def horatio():  # cửa hầm tròn khổng lồ, chốt thép, vàng chất đống
+    b=I('#2c4260','#060a12');g=rg(112);cx,cy=420,390;d=np.hypot(X-cx,Y-cy);a=np.arctan2(Y-cy,X-cx);b.glow(cx,cy,600,'#ffd870',.8)
+    for k in range(8):b.over(np.clip((2-np.abs(X-k*120))/1,0,1),'#0c1624',.8);b.over(np.clip((2-np.abs(Y-k*160))/1,0,1),'#0c1624',.8)
+    b.over(np.clip((372-d)/3,0,1),'#5a6a80',1.);b.over(np.clip((330-d)/3,0,1),'#3a485c',1.);b.add(np.clip((330-d)/3,0,1)*np.clip(np.cos(a*2+1.2),0,1)**3,'#b8d0f0',.42)
+    for r,w in((350,14),(262,8),(176,8)):b.over(np.clip((w-np.abs(d-r))/2,0,1),'#f0bc48',1.);b.add(np.clip((w*.4-np.abs(d-r+w*.3))/2,0,1),'#fff8d0',.6)
+    for i in range(20):q=i/20*2*math.pi;x,y=cx+math.cos(q)*306,cy+math.sin(q)*306;b.over(np.clip((13-np.hypot(X-x,Y-y))/2,0,1),'#f0bc48',1.);b.add(np.clip((5-np.hypot(X-x+3,Y-y+4))/2,0,1),'#fffbe0',.9)
+    for i in range(8):q=i/8*2*math.pi+.39;seg_(b,cx+math.cos(q)*364,cy+math.sin(q)*364,cx+math.cos(q)*430,cy+math.sin(q)*430,20,'#a8b8cc')
+    for i in range(5):q=i/5*math.pi+.3;seg_(b,cx-math.cos(q)*178,cy-math.sin(q)*178,cx+math.cos(q)*178,cy+math.sin(q)*178,11,'#f0bc48')
+    b.over(np.clip((54-d)/2,0,1),'#f0bc48',1.);b.over(np.clip((32-d)/2,0,1),'#3a90ff',1.);b.glow(cx,cy,60,'#60b0ff',.8)
+    for i in range(330):
+        x=g.uniform(-20,860);t=abs(x-cx)/420;y=g.uniform(1010-150*t**1.3,1150);r=g.uniform(15,27);e=g.uniform(.35,.9);T=np.hypot(X-x,(Y-y)/e);b.over(np.clip((r+2.5-T)/1.5,0,1),'#6a4008',1.);b.over(np.clip((r-T)/1.5,0,1),['#ffc840','#f0a828','#ffe080'][i%3],1.);b.over(np.clip((1.6-np.abs(T-r*.66))/1,0,1),'#b87818',.9)
+    motes(b,170,93,'#fff0a0');fade(b,.42);b.save('horatio')
+def rosalba():  # lò thổi thủy tinh: cửa lò, thiên nga kính, bình treo ánh màu
+    b=I('#8a3418','#120408');g=rg(113);cx=420;n=noise(113,(6,6),6);d=np.hypot(X-cx,Y-340);b.glow(cx,340,580,'#ffb050',1.1);b.over(np.clip((236-d)/3,0,1),'#5a1808',1.);b.add(np.clip((212-d)/4,0,1)*(.6+.8*n),'#ff8020',1.2);b.add(np.clip((130-d)/60,0,1),'#fff0a0',1.);b.over(np.clip((11-np.abs(d-226))/2,0,1),'#e0a060',1.)
+    GG=['#60f0ff','#ff9070','#c8a0ff','#80ffc0']
+    def jar(x,y,s,c,k):
+        P=[(.0,1.),(.5,.96),(.78,.6),(.82,.2),(.6,-.2),(.26,-.5),(.22,-.8),(.38,-.98),(0,-.98)] if k==0 else [(0,1),(.42,.98),(.36,.8),(.12,.66),(.12,.2),(.62,-.2),(.72,-.8),(.6,-1),(0,-1)] if k==1 else [(0,.9),(.62,.62),(.88,0),(.62,-.62),(.2,-.9),(.2,-1.1),(0,-1.1)]
+        m=mk(poly([(x+u*s,y+v*s) for u,v in P]+[(x-u*s,y+v*s) for u,v in P[::-1]]));b.over(m,c,.42);b.add(m*np.clip(np.abs(X-x)/(s*.8),0,1)**2,c,.7);b.add(np.clip((s*.07-np.abs(X-x+s*.34))/2,0,1)*m,'#ffffff',.85);b.glow(x,y,s*1.3,c,.28)
+    for i,x in enumerate((60,165,690,795)):y=150+60*(i%2);seg_(b,x,-10,x,y-70,1.6,'#e0a060');jar(x,y,58,GG[i],2)
+    for i,(x,y) in enumerate(((75,470),(180,500),(672,495),(778,468),(60,760),(175,790),(680,785),(790,755))):jar(x,y,66,GG[(i*3+1)%4],i%2)
+    for y in(570,868):
+        for s_ in(-1,1):x=cx+s_*318;b.over(mk(poly([(x-125,y-28),(x+125,y-28),(x+125,y-10),(x-125,y-10)])),'#3a1408',1.);b.add(np.clip((2-np.abs(Y-y+28))/1.5,0,1)*(np.abs(X-x)<125),'#ffb060',.9)
+    for i in range(46):x,y,r,t=g.uniform(0,840),g.uniform(880,1120),g.uniform(10,34),g.uniform(0,6);T=rot_(x,y,r,t);m=mk(poly([T(0,-1),T(.5,.3),T(-.35,.8)]));b.over(m,GG[i%4],.5);b.add(m,'#ffffff',.16)
+    motes(b,200,95,'#ffd890');fade(b,.42);b.save('rosalba')
+def tamsin():  # trời xanh lộng gió: đàn diều, diều rồng dài uốn, đồi cỏ
+    b=I('#3a98e8','#d8f0ff');g=rg(114);n=noise(114,(4,6),6);b.add(np.clip(n-.46,0,1)*3.2*np.clip((900-Y)/700,0,1),'#ffffff',.85);b.glow(640,150,330,'#fff8d0',.8)
+    def kt(x,y,r,t,c1,c2,L=5):
+        T=rot_(x,y,r,t);b.over(mk(poly([T(0,-1.2),T(.8,-.2),T(0,-.2)])),c1,1.);b.over(mk(poly([T(0,-1.2),T(0,-.2),T(-.8,-.2)])),c2,1.);b.over(mk(poly([T(.8,-.2),T(0,1.25),T(0,-.2)])),c2,1.);b.over(mk(poly([T(-.8,-.2),T(0,-.2),T(0,1.25)])),c1,1.);p=T(0,1.25)
+        for j in range(1,L*2):q=T(.22*math.sin(j*.9),1.25+j*.24);seg_(b,*p,*q,1.8,'#ffffff',.9);p=q
+        for j in range(L):q=T(.22*math.sin((j*2+1)*.9),1.25+(j*2+1)*.24);b.over(mk(poly([q,(q[0]-r*.18,q[1]-r*.10),(q[0]-r*.18,q[1]+r*.10)])),c1,1.);b.over(mk(poly([q,(q[0]+r*.18,q[1]-r*.10),(q[0]+r*.18,q[1]+r*.10)])),c1,1.)
+    P=lambda u:(430+330*math.sin(u*5.6+.4)*(1-.15*u),90+u*660)
+    for i in range(40,-1,-1):
+        u=i/40;x,y=P(u);x2,y2=P(u+.01);t=math.atan2(y2-y,x2-x);r=52*(1-.55*u)
+        for k in(-1,1):px,py=x-math.sin(t)*r*k,y+math.cos(t)*r*k;b.over(mk(poly([(px+math.cos(t)*7,py+math.sin(t)*7),(px-math.cos(t)*7,py-math.sin(t)*7),(px-math.sin(t)*r*.7*k,py+math.cos(t)*r*.7*k)])),'#ffc838',1.)
+        q=np.hypot(((X-x)*math.cos(t)+(Y-y)*math.sin(t))/.42,-(X-x)*math.sin(t)+(Y-y)*math.cos(t));b.over(np.clip((r-q)/2,0,1),['#e8402f','#fff4dc'][i%2],1.);b.over(np.clip((3-np.abs(q-r))/1.5,0,1),'#d89020',1.)
+    for a in((90,170,62,-.3,'#f0483c','#fff8e8'),(770,330,58,.35,'#3a90e8','#fff8e8'),(110,560,54,.2,'#ffc838','#f0483c'),(745,650,60,-.25,'#f0483c','#ffc838'),(250,60,34,.1,'#3a90e8','#ffc838',3),(600,560,36,-.4,'#fff8e8','#3a90e8',3)):kt(*a)
+    for k,(yb,c) in enumerate(((900,'#8ad070'),(985,'#58b050'),(1060,'#348a40'))):b.over(np.clip((Y-yb-32*np.sin(X/(150.-k*20)+k*2))/3,0,1),c,1.)
+    b.a=b.a*.80;motes(b,90,97,'#ffffff');fade(b,.30);b.save('tamsin')
+def octavio():  # bàn bi khổng lồ: đèn neon, nút bật, bi thép, cần gạt
+    b=I('#4a1690','#0a0424');g=rg(115);cx,cy=420,350;d=np.hypot(X-cx,Y-cy);NN=['#ff50c8','#40d0ff','#ffe040','#60ff90'];b.glow(cx,cy,520,'#8030d0',.35)
+    for i,r in enumerate((330,268,206)):b.add(np.clip((5-np.abs(d-r))/2,0,1),NN[i],1.3);b.add(np.exp(-np.abs(d-r)/9.),NN[i],.25)
+    for i in range(28):q=i/28*2*math.pi;x,y=cx+math.cos(q)*299,cy+math.sin(q)*299;b.over(np.clip((9-np.hypot(X-x,Y-y))/1.5,0,1),'#ffffff',1.);b.glow(x,y,16,NN[i%4],.6)
+    S=[(cx+math.sin(i/10*2*math.pi)*(84 if i%2 else 186),cy-math.cos(i/10*2*math.pi)*(84 if i%2 else 186)) for i in range(10)];b.over(mk(poly(S)),'#ffe040',.95);b.glow(cx,cy,220,'#ffb040',.15)
+    for x,y,r,c in((95,190,70,0),(748,175,74,1),(70,560,78,1),(772,545,80,2),(170,820,66,3),(676,815,68,0)):
+        q=np.hypot(X-x,Y-y);b.glow(x,y,r*1.5,NN[c],.28);b.over(np.clip((r-q)/2,0,1),'#e8ecff',1.);b.over(np.clip((r*.84-q)/2,0,1),NN[c],1.);b.over(np.clip((r*.54-q)/2,0,1),'#ffffff',1.);b.over(np.clip((r*.40-q)/2,0,1),'#2a0e60',1.);b.add(np.clip((r*.12-np.hypot(X-x+r*.5,Y-y+r*.55))/2,0,1),'#ffffff',1.)
+    for s_,c in((-1,1),(1,0)):
+        x0,x1=cx+s_*330,cx+s_*95;seg_(b,x0,985,x1,1075,34,'#e8ecff');seg_(b,x0,985,x1,1075,19,NN[c]);b.over(np.clip((44-np.hypot(X-x0,Y-985))/2,0,1),'#e8ecff',1.);b.over(np.clip((18-np.hypot(X-x0,Y-985))/2,0,1),'#2a0e60',1.)
+    for x,y,r in((275,640,42),(600,690,36),(520,95,30)):q=np.hypot(X-x,Y-y);b.over(np.clip((r-q)/2,0,1),'#8a94b8',1.);b.add(np.clip((r-q)/2,0,1)*np.clip(1-np.hypot(X-x+r*.35,Y-y+r*.4)/r,0,1),'#ffffff',1.2);b.over(np.clip((r-q)/2,0,1)*np.clip((Y-y)/r,0,1),'#3a2070',.6)
+    motes(b,150,99,'#ffd0ff');fade(b,.42);b.a=b.a*.80;b.save('octavio')
 for f in sys.argv[1:] or['evander','caelan','orion','bodhi']:globals()[f]()
